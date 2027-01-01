@@ -15,5 +15,25 @@
       "assets/slides/font_pairings/7.jpg"
     ],
     "createdAt": "2026-08-18T00:00:00Z"
+  },
+  {
+    "id": "ui_details",
+    "title": "UI Details That Beat AI Slop",
+    "description": "A cohesive 10-slide visual reference covering UI craftsmanship, mobile tab bar patterns, web page layouts, redesign steps, design & animation terms, and QA edge cases.",
+    "category": "Design",
+    "tags": ["ui-design", "craftsmanship", "qa"],
+    "images": [
+      "assets/slides/ui_details/1.jpg",
+      "assets/slides/ui_details/2.jpg",
+      "assets/slides/ui_details/3.jpg",
+      "assets/slides/ui_details/4.jpg",
+      "assets/slides/ui_details/5.jpg",
+      "assets/slides/ui_details/6.jpg",
+      "assets/slides/ui_details/7.jpg",
+      "assets/slides/ui_details/8.jpg",
+      "assets/slides/ui_details/9.jpg",
+      "assets/slides/ui_details/10.jpg"
+    ],
+    "createdAt": "2027-01-01T18:00:17"
   }
 ]
