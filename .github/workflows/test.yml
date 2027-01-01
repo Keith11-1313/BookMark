@@ -12,6 +12,7 @@ on:
       - 'data/prompts.json'
       - 'data/slides.json'
       - '.github/workflows/check-duplicates.yml'
+      - '.github/workflows/update-embeddings.yml'
       - '.github/workflows/update-llms-full.yml'
       - '.github/workflows/test.yml'
   pull_request:
@@ -25,6 +26,7 @@ on:
       - 'data/prompts.json'
       - 'data/slides.json'
       - '.github/workflows/check-duplicates.yml'
+      - '.github/workflows/update-embeddings.yml'
       - '.github/workflows/update-llms-full.yml'
       - '.github/workflows/test.yml'
   workflow_dispatch:

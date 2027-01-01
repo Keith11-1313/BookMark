@@ -16,12 +16,19 @@ on:
 permissions:
   contents: write
 
+# Keep one active/pending run per workflow; rebase-retry below handles disjoint concurrent pushes to master.
+concurrency:
+  group: update-llms-full-master
+  cancel-in-progress: false
+
 jobs:
   update-llms-full:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: master
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -33,12 +40,24 @@ jobs:
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet llms-full.txt llms.txt; then
+          git add llms-full.txt llms.txt
+          if git diff --cached --quiet; then
             echo "llms-full.txt and llms.txt are already up to date."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add llms-full.txt llms.txt
             git commit -m "chore: regenerate llms-full.txt and update llms.txt [skip ci]"
-            git push
+            for attempt in 1 2 3; do
+              if git push origin master; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; rebasing onto latest origin/master..."
+              if ! git pull --rebase origin master; then
+                git rebase --abort || true
+                echo "Rebase conflict detected; aborting so no commits are overwritten."
+                exit 1
+              fi
+            done
+            echo "Failed to push llms-full.txt and llms.txt after 3 attempts."
+            exit 1
           fi
