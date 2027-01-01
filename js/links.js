@@ -11,6 +11,7 @@
 
 const Links = (() => {
   let allLinks = [], currentFilter = 'all', currentView = 'card', searchQuery = '';
+  let lastModalTrigger = null, modalEscHandler = null;
 
   const DEFAULT_CATS = ['AI','Design','Design Tools','Design Inspiration','Libraries/Frameworks','Assets','Developer Tools','Utilities','APIs','Documentation','Games','Music','Finance','Learning','Lifestyle','Security','Business','Deals','Other'];
 
@@ -274,15 +275,22 @@ const Links = (() => {
       customInput.value = '';
     }
 
+    lastModalTrigger = document.activeElement;
     container.querySelector('#bm-tags').value = (bookmark?.tags || []).join(', ');
     container.querySelector('#bm-notes').value = bookmark?.notes || '';
     hideDupWarningModal(container);
     backdrop.classList.add('open');
+    if (modalEscHandler) document.removeEventListener('keydown', modalEscHandler);
+    modalEscHandler = e => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(container); };
+    document.addEventListener('keydown', modalEscHandler);
     setTimeout(() => container.querySelector('#bm-url')?.focus(), 50);
   }
 
   function closeModal(container) {
     container.querySelector('#bm-modal-backdrop')?.classList.remove('open');
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    lastModalTrigger = null;
   }
 
   function hideDupWarningModal(container) {
@@ -552,7 +560,10 @@ const Links = (() => {
       refreshList(container);
     });
     textarea?.addEventListener('click', e => e.stopPropagation());
-    textarea?.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) closeEdit(true); });
+    textarea?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) closeEdit(true);
+      else if (e.key === 'Escape') { e.preventDefault(); closeEdit(false); }
+    });
   }
 
   function bindEvents(container) {
@@ -579,9 +590,6 @@ const Links = (() => {
         if (grid) grid.classList.toggle('list-view', currentView === 'list');
       });
     });
-
-    container.querySelector('#btn-export-json')?.addEventListener('click', () => { Store.exportJSON('bookmarks'); App.toast('Exported as JSON', 'success'); });
-    container.querySelector('#btn-export-csv')?.addEventListener('click', () => { Store.exportCSV('bookmarks'); App.toast('Exported as CSV', 'success'); });
 
     // Modal
     container.querySelector('#bm-modal-close')?.addEventListener('click', () => closeModal(container));
@@ -660,6 +668,7 @@ const Links = (() => {
   function escHtml(s) { return App.escapeHtml(s); }
   function escAttr(s) { return App.escapeAttr(s); }
   function unmount() {
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
     const fab = document.getElementById('page-fab');
     if (fab) fab.remove();
   }
