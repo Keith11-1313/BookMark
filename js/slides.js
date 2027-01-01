@@ -161,6 +161,7 @@ const Slides = (() => {
 
   // ── Deck filtering ─────────────────────────────────────────
   function refresh(container) {
+    allDecks = Store.get('slides');
     const q = (container.querySelector('#gallery-search')?.value || '').toLowerCase();
     const cat = container.querySelector('#gallery-cat-filter')?.value || 'all';
     filtered = allDecks.filter(d =>
@@ -225,7 +226,11 @@ const Slides = (() => {
       card.querySelector('[data-action="delete"]')?.addEventListener('click', e => {
         e.stopPropagation();
         App.confirm('Delete this deck?', () => {
-          Store.removeUser('slides', id);
+          if (!Store.removeUser('slides', id)) {
+            App.toast('Could not delete deck (storage unavailable)', 'error');
+            return;
+          }
+          if (activeId === id) activeId = null;
           App.toast('Deck deleted', 'success');
           refresh(container);
         });
@@ -373,7 +378,10 @@ const Slides = (() => {
     el.querySelector('[data-action="edit"]')?.addEventListener('click', () => openModal(container, deck));
     el.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
       App.confirm('Delete this deck?', () => {
-        Store.removeUser('slides', deck.id);
+        if (!Store.removeUser('slides', deck.id)) {
+          App.toast('Could not delete deck (storage unavailable)', 'error');
+          return;
+        }
         activeId = null;
         App.toast('Deck deleted', 'success');
         refresh(container);
