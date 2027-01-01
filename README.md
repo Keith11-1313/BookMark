@@ -87,6 +87,14 @@ BookMark/
     ├── dropdown.js           Themed listbox replacing native selects
     ├── settings.js           Settings page — themes, legal, data management
     └── legal.js              Privacy Notice + Terms of Use modal
+├── scripts/
+│   ├── check-duplicates.js   Report-only duplicate checker for curated data
+│   ├── generate-embeddings.js Precomputes data/embeddings.json in CI
+│   └── generate-llms-full.js Regenerates llms-full.txt and updates llms.txt
+└── tests/
+    ├── *.test.js             Zero-dependency Node.js test suite (`node --test`)
+    └── smoke/
+        └── test_app_smoke.py Offline Playwright browser smoke tests
 ```
 
 ---
@@ -187,6 +195,27 @@ Then open `http://localhost:8000`.
 
 ---
 
+## Testing
+
+The app itself stays free of `package.json` and `node_modules`. All unit/regression tests use Node.js's built-in test runner, and browser smoke tests use Python Playwright with external network requests blocked:
+
+```bash
+# Unit & regression tests (zero dependencies, Node.js 22+)
+node --test
+
+# Check curated data/*.json for duplicate IDs/URLs
+node scripts/check-duplicates.js
+
+# Browser smoke tests (requires Python Playwright + Chromium)
+pip install playwright
+python -m playwright install chromium
+python tests/smoke/test_app_smoke.py
+```
+
+Both suites run automatically on push and pull request via `.github/workflows/test.yml`.
+
+---
+
 ## Deploy
 
 Static site — deploy anywhere:
@@ -227,7 +256,7 @@ Static site — deploy anywhere:
 |---|---|
 | `Ctrl+K` | Open command palette |
 | `1` – `5` | Navigate to each page (Home, Bookmarks, Notes, Slides, Prompts) |
-| `Escape` | Close palette / confirm modal |
+| `Escape` | Close palette / modal / cancel inline note edit |
 
 ---
 
