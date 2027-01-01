@@ -12,6 +12,7 @@
 const Notes = (() => {
   let allNotes = [], activeId = null;
   let _saveTimer = null;
+  let _pendingSave = null;
 
   const COLORS = ['#5865f2','#23a559','#f0b232','#da373c','#eb459e','#00a8fc','#ff7849','#00add8'];
 
@@ -172,6 +173,7 @@ const Notes = (() => {
 
   // ── Viewer / Editor ────────────────────────────────────────
   function openViewer(id, container) {
+    flushSave(false);
     allNotes = Store.get('notes');
     const note = allNotes.find(n => n.id === id); if (!note) return;
     activeId = id;
@@ -274,7 +276,7 @@ const Notes = (() => {
       // Delete
       panel.querySelector('#btn-delete-note')?.addEventListener('click', () => {
         App.confirm('Delete this note? This cannot be undone.', () => {
-          clearTimeout(_saveTimer);
+          cancelPendingSave();
           Store.removeUser('notes', id);
           closeViewer(container);
           App.toast('Note deleted', 'success');
@@ -318,26 +320,41 @@ const Notes = (() => {
   }
 
   // ── Auto-save ─────────────────────────────────────────────
+  function cancelPendingSave() {
+    clearTimeout(_saveTimer);
+    _saveTimer = null;
+    _pendingSave = null;
+  }
+
+  function flushSave(refresh = false) {
+    if (!_pendingSave) return false;
+    const { id, panel } = _pendingSave;
+    cancelPendingSave();
+    const title = panel.querySelector('#note-title')?.value || '';
+    const body = panel.querySelector('#note-body')?.innerHTML || '';
+    const saved = Store.updateUser('notes', id, { title, body });
+    const statusEl = panel.querySelector('#save-status');
+    if (statusEl) {
+      statusEl.textContent = saved ? 'Saved' : 'Save failed';
+      statusEl.className = saved ? 'editor-save-status saved' : 'editor-save-status error';
+    }
+    if (!saved) App.toast('Could not save note (storage full or unavailable)', 'error');
+    if (refresh) {
+      renderNotesList(panel.closest('[id="page-content"]') || document.getElementById('page-content'));
+    }
+    return Boolean(saved);
+  }
+
   function scheduleSave(id, panel) {
     const statusEl = panel.querySelector('#save-status');
     if (statusEl) { statusEl.textContent = 'Saving…'; statusEl.className = 'editor-save-status saving'; }
     clearTimeout(_saveTimer);
-    _saveTimer = setTimeout(() => {
-      const title = panel.querySelector('#note-title')?.value || '';
-      const body = panel.querySelector('#note-body')?.innerHTML || '';
-      const saved = Store.updateUser('notes', id, { title, body });
-      if (statusEl) {
-        statusEl.textContent = saved ? 'Saved' : 'Save failed';
-        statusEl.className = saved ? 'editor-save-status saved' : 'editor-save-status error';
-      }
-      if (!saved) App.toast('Could not save note (storage full or unavailable)', 'error');
-      // refresh list without reopening viewer
-      renderNotesList(panel.closest('[id="page-content"]') || document.getElementById('page-content'));
-    }, 600);
+    _pendingSave = { id, panel };
+    _saveTimer = setTimeout(() => flushSave(true), 600);
   }
 
   function closeViewer(container) {
-    clearTimeout(_saveTimer);
+    flushSave(false);
     activeId = null;
     container.querySelector('#notes-layout')?.classList.remove('has-editor');
     container.querySelector('.note-editor-panel')?.remove();
@@ -366,7 +383,7 @@ const Notes = (() => {
   function escHtml(s) { return App.escapeHtml(s); }
   function escAttr(s) { return App.escapeAttr(s); }
   function unmount() {
-    clearTimeout(_saveTimer);
+    flushSave(false);
     activeId = null;
     const fab = document.getElementById('page-fab');
     if (fab) fab.remove();
