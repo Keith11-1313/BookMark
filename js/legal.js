@@ -5,7 +5,7 @@
 // Esc/backdrop-click close, focus moved inside on open).
 
 const Legal = (() => {
-  const UPDATED = 'September 3, 2026';
+  const UPDATED = 'January 1, 2027';
 
   const DOCS = {
     privacy: {
@@ -26,7 +26,7 @@ const Legal = (() => {
           <li><span class="font-mono">likes_bookmarks, likes_notes, likes_slides, likes_prompts</span> — items you like</li>
           <li><span class="font-mono">bm_note_&lt;id&gt;</span> — inline notes you type on bookmark cards</li>
           <li><span class="font-mono">user_custom_cats</span> — category names you type in add forms</li>
-          <li><span class="font-mono">bookmark_theme, bookmark_sidebar_collapsed</span> — interface preferences</li>
+          <li><span class="font-mono">bookmark_theme, bookmark_sidebar_collapsed, bookmark_smart_search</span> — interface preferences (including optional local AI search toggle)</li>
         </ul>
         <p>
           Clearing your browser's site data, or using the Settings page (granular
@@ -44,6 +44,7 @@ const Legal = (() => {
           <li><strong>Google Fonts</strong> (<span class="font-mono">fonts.googleapis.com</span>, <span class="font-mono">fonts.gstatic.com</span>) — loads the Inter and JetBrains Mono typefaces</li>
           <li><strong>cdnjs (Cloudflare)</strong> (<span class="font-mono">cdnjs.cloudflare.com</span>) — loads the highlight.js syntax-highlighting library</li>
           <li><strong>Google favicon service</strong> (<span class="font-mono">google.com/s2/favicons</span>) — fetches site icons for bookmarks</li>
+          <li><strong>jsDelivr &amp; Hugging Face</strong> (<span class="font-mono">cdn.jsdelivr.net</span>, <span class="font-mono">huggingface.co</span>) — only if you enable optional local AI semantic search in the Command Palette; downloads Transformers.js and the <span class="font-mono">all-MiniLM-L6-v2</span> model so searches run locally in your browser</li>
           <li><strong>GitHub</strong> — only if you click the GitHub or "Request a Site" links in the sidebar</li>
           <li><strong>Bookmark destinations</strong> — only when you choose to open an external link; those sites have their own privacy practices</li>
         </ul>
