@@ -27,6 +27,7 @@ const SemanticSearch = (() => {
   const vectorTexts = new Map();
   let precomputedLoaded = false;
 
+  const VALID_TYPES = new Set(['link', 'note', 'slides', 'prompt']);
   const STORE_TYPE_MAP = {
     bookmarks: 'link',
     notes: 'note',
@@ -170,11 +171,19 @@ const SemanticSearch = (() => {
     return out;
   }
 
+  function isValidVector(vec, expectedDim) {
+    if (!Array.isArray(vec) || vec.length !== expectedDim) return false;
+    for (let i = 0; i < vec.length; i++) {
+      if (typeof vec[i] !== 'number' || !Number.isFinite(vec[i])) return false;
+    }
+    return true;
+  }
+
   function dotProduct(a, b) {
-    const len = Math.min(a.length, b.length);
+    if (!a || !b || a.length === 0 || a.length !== b.length) return 0;
     let sum = 0;
-    for (let i = 0; i < len; i++) sum += a[i] * b[i];
-    return sum;
+    for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
+    return Number.isFinite(sum) ? sum : 0;
   }
 
   async function loadPrecomputed() {
@@ -183,9 +192,25 @@ const SemanticSearch = (() => {
       const res = await fetch(EMBEDDINGS_URL);
       if (!res.ok) return false;
       const data = await res.json();
-      if (!data || data.model !== MODEL_ID || !Array.isArray(data.items)) return false;
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        data.model !== MODEL_ID ||
+        !Number.isInteger(data.dim) ||
+        data.dim <= 0 ||
+        !Array.isArray(data.items)
+      ) {
+        return false;
+      }
       for (const entry of data.items) {
-        if (entry && entry.type && entry.id && Array.isArray(entry.v)) {
+        if (
+          entry &&
+          typeof entry === 'object' &&
+          VALID_TYPES.has(entry.type) &&
+          typeof entry.id === 'string' &&
+          entry.id.trim() !== '' &&
+          isValidVector(entry.v, data.dim)
+        ) {
           vectors.set(itemKey(entry.type, entry.id), new Float32Array(entry.v));
         }
       }
