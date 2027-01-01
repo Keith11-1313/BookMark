@@ -22,11 +22,20 @@ const Slides = (() => {
     } catch { return []; }
   }
   function saveCustomCat(name) {
-    const cats = readCustomCats();
+    let raw;
+    try { raw = localStorage.getItem('user_custom_cats'); } catch { return false; }
+    let cats = [];
+    if (raw !== null) {
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { return false; }
+      if (!Array.isArray(parsed)) return false;
+      cats = parsed.filter(c => typeof c === 'string');
+    }
     if (!cats.includes(name)) {
       cats.push(name);
-      try { localStorage.setItem('user_custom_cats', JSON.stringify(cats)); } catch {}
+      try { localStorage.setItem('user_custom_cats', JSON.stringify(cats)); } catch { return false; }
     }
+    return true;
   }
   function buildCatOptions(selected) {
     const fromData = Store.get('slides').map(d => d.category).filter(Boolean);

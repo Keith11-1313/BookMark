@@ -92,8 +92,9 @@ test('BM-007: malformed items in curated JSON and localStorage are dropped or no
   assert.equal(user.notes, '');
 
   assert.equal(Store.isLiked('bookmarks', 'b1'), false);
-  assert.equal(Store.toggleLike('bookmarks', 'b1'), true);
-  assert.equal(Store.isLiked('bookmarks', 'b1'), true);
+  // BM-019: non-array likes_bookmarks must not be overwritten automatically
+  assert.equal(Store.toggleLike('bookmarks', 'b1'), false);
+  assert.equal(Store.isLiked('bookmarks', 'b1'), false);
 });
 
 test('BM-007: Store.addUser and updateUser normalize array fields', async () => {

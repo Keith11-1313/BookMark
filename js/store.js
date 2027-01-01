@@ -200,10 +200,10 @@ const Store = (() => {
     const filtered = items.filter(i => i.id !== id);
     if (filtered.length === items.length) return false;
     if (!writeUserItems(type, filtered)) return false;
-    // Remove orphaned likes and inline bookmark note overrides
-    const likes = getLikes(type);
-    if (likes.includes(id)) {
-      try { localStorage.setItem('likes_' + type, JSON.stringify(likes.filter(x => x !== id))); } catch {}
+    // Remove orphaned likes and inline bookmark note overrides (never overwrite corrupted likes)
+    const likesState = readLikesState(type);
+    if (likesState.ok && likesState.items.includes(id)) {
+      try { localStorage.setItem('likes_' + type, JSON.stringify(likesState.items.filter(x => x !== id))); } catch {}
     }
     if (type === 'bookmarks') {
       try { localStorage.removeItem('bm_note_' + id); } catch {}
@@ -406,17 +406,34 @@ const Store = (() => {
   }
 
   // ── Likes (localStorage, per-type) ─────────────────────────
-  function getLikes(type) {
+  function readLikesState(type) {
+    let raw;
     try {
-      const parsed = JSON.parse(localStorage.getItem('likes_' + type));
-      return normalizeStringArray(parsed);
-    } catch { return []; }
+      raw = localStorage.getItem('likes_' + type);
+    } catch {
+      return { ok: false, items: [] };
+    }
+    if (raw === null) return { ok: true, items: [] };
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return { ok: false, items: [] };
+    }
+    if (!Array.isArray(parsed)) return { ok: false, items: [] };
+    return { ok: true, items: normalizeStringArray(parsed) };
+  }
+
+  function getLikes(type) {
+    return readLikesState(type).items;
   }
 
   function isLiked(type, id) { return getLikes(type).includes(id); }
 
   function toggleLike(type, id) {
-    const likes = getLikes(type);
+    const state = readLikesState(type);
+    if (!state.ok) return false;
+    const likes = state.items;
     const idx = likes.indexOf(id);
     if (idx >= 0) likes.splice(idx, 1); else likes.push(id);
     try {
