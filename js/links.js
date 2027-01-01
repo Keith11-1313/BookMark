@@ -81,10 +81,25 @@ const Links = (() => {
   }
 
   // ── Duplicate detection ───────────────────────────────────
+  // Matches scripts/check-duplicates.js normalizeUrl() so in-app and CI checks agree.
+  function normalizeUrlForCompare(raw) {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    try {
+      const u = new URL(raw.trim());
+      const host = u.hostname.toLowerCase().replace(/^www\./, '');
+      const pathname = u.pathname.replace(/\/+$/, '') || '/';
+      const search = u.search || '';
+      return `${host}${pathname}${search}`;
+    } catch {
+      return raw.trim().toLowerCase().replace(/\/+$/, '');
+    }
+  }
+
   function findDuplicates(links) {
     const map = new Map();
     links.forEach(b => {
-      const key = (b.url || '').trim().replace(/\/+$/, '').toLowerCase();
+      const key = normalizeUrlForCompare(b.url);
+      if (!key) return;
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(b);
     });
@@ -327,11 +342,10 @@ const Links = (() => {
     const editId = container.querySelector('#bm-edit-id')?.value || '';
 
     // Duplicate URL check
-    const existing = allLinks.find(b => {
-      const norm = (b.url || '').trim().replace(/\/+$/, '').toLowerCase();
-      const norm2 = url.replace(/\/+$/, '').toLowerCase();
-      return norm === norm2 && b.id !== editId;
-    });
+    const targetNorm = normalizeUrlForCompare(safeU);
+    const existing = allLinks.find(b =>
+      targetNorm && normalizeUrlForCompare(b.url) === targetNorm && b.id !== editId
+    );
     if (existing) {
       const w = container.querySelector('#bm-dup-warning');
       const m = container.querySelector('#bm-dup-msg');
@@ -642,9 +656,9 @@ const Links = (() => {
     if (!q) { el.style.display = 'none'; el.innerHTML = ''; return; }
     const type = SmartAdd.classify(q);
     if (!type || type === 'bookmark' && allLinks.some(b => {
-      const n = (b.url || '').trim().replace(/\/+$/, '').toLowerCase();
-      const u = SmartAdd.normalizeUrl(q).replace(/\/+$/, '').toLowerCase();
-      return n === u;
+      const n = normalizeUrlForCompare(b.url);
+      const u = normalizeUrlForCompare(SmartAdd.normalizeUrl(q));
+      return n && n === u;
     })) { el.style.display = 'none'; el.innerHTML = ''; return; }
     el.innerHTML = SmartAdd.hintHtml(q, type);
     el.style.display = 'flex';
