@@ -3081,20 +3081,6 @@
     "createdAt": "2027-01-01T10:40:00"
   },
   {
-    "id": "https://www.desktophut.com/",
-    "url": "https://www.desktophut.com/",
-    "title": "DesktopHut",
-    "category": "Assets",
-    "tags": [
-      "live-wallpapers",
-      "4k",
-      "desktop"
-    ],
-    "notes": "Gallery of free 4K and HD live wallpapers for Windows, Mac and mobile.",
-    "favicon": "https://www.google.com/s2/favicons?domain=desktophut.com&sz=32",
-    "createdAt": "2027-01-01T10:40:00"
-  },
-  {
     "id": "https://threeui.com/",
     "url": "https://threeui.com/",
     "title": "ThreeUI",
