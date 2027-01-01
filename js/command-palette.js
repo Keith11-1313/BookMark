@@ -5,6 +5,7 @@ const CommandPalette = (() => {
   let focusedIndex = -1;
   let semanticTimer = null;
   let activeSearchSeq = 0;
+  let lastFocusedEl = null;
 
   function init() {
     const backdrop = document.getElementById('command-palette-backdrop');
@@ -83,9 +84,12 @@ const CommandPalette = (() => {
   function open() {
     const backdrop = document.getElementById('command-palette-backdrop');
     const input = document.getElementById('palette-input');
+    lastFocusedEl = document.activeElement;
     backdrop.classList.add('open');
     isOpen_ = true;
     input.value = '';
+    input.setAttribute('aria-expanded', 'true');
+    input.removeAttribute('aria-activedescendant');
     focusedIndex = -1;
     if (typeof SemanticSearch !== 'undefined') {
       syncAiToggle();
@@ -100,9 +104,16 @@ const CommandPalette = (() => {
 
   function close() {
     const backdrop = document.getElementById('command-palette-backdrop');
+    const input = document.getElementById('palette-input');
     backdrop.classList.remove('open');
+    input?.setAttribute('aria-expanded', 'false');
+    input?.removeAttribute('aria-activedescendant');
     isOpen_ = false;
     clearTimeout(semanticTimer);
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+    }
+    lastFocusedEl = null;
   }
 
   function isOpen() { return isOpen_; }
@@ -236,7 +247,7 @@ const CommandPalette = (() => {
         ? `<span class="palette-item-score" title="Local AI semantic match">${Math.round(r.score * 100)}% AI</span>`
         : '';
       return `
-        <button class="palette-item${i === focusedIndex ? ' focused' : ''}" data-route="${routes[r.type]}" data-type="${r.type}" data-url="${App.escapeAttr(url)}" data-id="${App.escapeAttr(item.id)}" data-i="${i}">
+        <button class="palette-item${i === focusedIndex ? ' focused' : ''}" id="palette-opt-${i}" role="option" aria-selected="${i === focusedIndex ? 'true' : 'false'}" data-route="${routes[r.type]}" data-type="${r.type}" data-url="${App.escapeAttr(url)}" data-id="${App.escapeAttr(item.id)}" data-i="${i}">
           <div class="palette-item-icon">${iconHtml}</div>
           <div class="palette-item-body">
             <div class="palette-item-title">${App.escapeHtml(item.title || 'Untitled')}</div>
@@ -260,18 +271,44 @@ const CommandPalette = (() => {
     });
   }
 
+  function updateFocusedOption(items) {
+    const input = document.getElementById('palette-input');
+    items.forEach((el, i) => {
+      const isActive = i === focusedIndex;
+      el.classList.toggle('focused', isActive);
+      el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    const active = items[focusedIndex];
+    if (active && active.id) {
+      input?.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    } else {
+      input?.removeAttribute('aria-activedescendant');
+    }
+  }
+
   function handleKeydown(e) {
     const items = document.querySelectorAll('.palette-item');
     if (e.key === 'ArrowDown') {
       e.preventDefault();
+      if (!items.length) return;
       focusedIndex = Math.min(focusedIndex + 1, items.length - 1);
-      items.forEach((el, i) => el.classList.toggle('focused', i === focusedIndex));
-      items[focusedIndex]?.scrollIntoView({ block: 'nearest' });
+      updateFocusedOption(items);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      if (!items.length) return;
       focusedIndex = Math.max(focusedIndex - 1, 0);
-      items.forEach((el, i) => el.classList.toggle('focused', i === focusedIndex));
-      items[focusedIndex]?.scrollIntoView({ block: 'nearest' });
+      updateFocusedOption(items);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      if (!items.length) return;
+      focusedIndex = 0;
+      updateFocusedOption(items);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      if (!items.length) return;
+      focusedIndex = items.length - 1;
+      updateFocusedOption(items);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (focusedIndex >= 0 && items[focusedIndex]) items[focusedIndex].click();

@@ -8,6 +8,7 @@ const Prompts = (() => {
   const CATEGORIES = ['Writing', 'Coding', 'Analysis', 'Creative', 'Business', 'Marketing', 'Education', 'Personal', 'Other'];
   const CAT_KEY = { Writing:'writing', Coding:'coding', Analysis:'analysis', Creative:'creative', Business:'business', Marketing:'marketing', Education:'education', Personal:'personal', Other:'other' };
   let allPrompts = [], activeId = null;
+  let lastModalTrigger = null, modalEscHandler = null;
 
   // ── Custom category helpers ────────────────────────────────
   // Same localStorage key as links.js — categories are shared across all modules.
@@ -183,14 +184,21 @@ const Prompts = (() => {
       customInput.value = '';
     }
 
+    lastModalTrigger = document.activeElement;
     container.querySelector('#pr-body').value = prompt?.body || '';
     container.querySelector('#pr-tags').value = (prompt?.tags || []).join(', ');
     backdrop.classList.add('open');
+    if (modalEscHandler) document.removeEventListener('keydown', modalEscHandler);
+    modalEscHandler = e => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(container); };
+    document.addEventListener('keydown', modalEscHandler);
     setTimeout(() => container.querySelector('#pr-title')?.focus(), 50);
   }
 
   function closeModal(container) {
     container.querySelector('#pr-modal-backdrop')?.classList.remove('open');
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    lastModalTrigger = null;
   }
 
   function savePrompt(container) {
@@ -287,8 +295,8 @@ const Prompts = (() => {
           <span class="prompt-cat cat-${catKey}">${escHtml(p.category || 'Other')}</span>
           <div style="display:flex;align-items:center;gap:2px;flex-shrink:0">
             ${isUser ? `
-              <button class="toolbar-btn" data-action="edit" data-tooltip="Edit" style="width:26px;height:26px">${Icons.svg('pencil', 13)}</button>
-              <button class="toolbar-btn" data-action="delete" data-tooltip="Delete" style="width:26px;height:26px;color:var(--danger)">${Icons.svg('trash', 13)}</button>` : ''}
+              <button class="toolbar-btn" data-action="edit" data-tooltip="Edit" aria-label="Edit prompt" style="width:26px;height:26px">${Icons.svg('pencil', 13)}</button>
+              <button class="toolbar-btn" data-action="delete" data-tooltip="Delete" aria-label="Delete prompt" style="width:26px;height:26px;color:var(--danger)">${Icons.svg('trash', 13)}</button>` : ''}
             <button class="like-btn${liked ? ' liked' : ''}" data-action="like" aria-label="${liked ? 'Unlike' : 'Like'}">
               ${Icons.svg('heart', 14, liked ? 'ui-icon liked-heart' : 'ui-icon')}
             </button>
@@ -437,6 +445,7 @@ const Prompts = (() => {
   function escHtml(s) { return App.escapeHtml(s); }
   function escAttr(s) { return App.escapeAttr(s); }
   function unmount() {
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
     activeId = null;
     const fab = document.getElementById('page-fab');
     if (fab) fab.remove();

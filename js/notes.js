@@ -141,7 +141,9 @@ const Notes = (() => {
         if (e.target.closest('[data-action="like"]')) return;
         openViewer(id, container);
       });
-      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openViewer(id, container); });
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(id, container); }
+      });
       card.querySelector('[data-action="like"]')?.addEventListener('click', e => {
         e.stopPropagation();
         const nowLiked = Store.toggleLike('notes', id);

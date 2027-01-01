@@ -63,8 +63,9 @@ const App = (() => {
   // ── Keyboard Shortcuts ───────────────────────────────────
   function setupKeyboardShortcuts() {
     document.addEventListener('keydown', e => {
-      const tag = document.activeElement.tagName;
-      const editing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      const editing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || Boolean(active && active.isContentEditable);
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
@@ -188,13 +189,16 @@ const App = (() => {
         </div>
       </div>`;
 
+    const prevFocus = document.activeElement;
     document.body.appendChild(backdrop);
     // Trigger open animation next frame
     requestAnimationFrame(() => backdrop.classList.add('open'));
 
     function close() {
+      document.removeEventListener('keydown', onEsc);
       backdrop.classList.remove('open');
       backdrop.addEventListener('transitionend', () => backdrop.remove(), { once: true });
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     }
 
     backdrop.querySelector('#app-confirm-ok').addEventListener('click', () => {
@@ -206,7 +210,7 @@ const App = (() => {
 
     // Escape key
     function onEsc(e) {
-      if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); }
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
     }
     document.addEventListener('keydown', onEsc);
 

@@ -12,6 +12,7 @@ const Slides = (() => {
   let pendingImages = [];
   let keyHandler = null;
   let suppressClick = false;
+  let lastModalTrigger = null, modalEscHandler = null;
 
   // ── Custom category helpers (shared with links.js) ─────────
   function readCustomCats() {
@@ -348,8 +349,8 @@ const Slides = (() => {
         <div class="gallery-deck-title">${escHtml(deck.title || 'Untitled')}${isUser ? ' <span class="user-badge">Local</span>' : ''}</div>
         <div class="gallery-caption-actions">
           ${isUser ? `
-            <button class="toolbar-btn" data-action="edit" data-tooltip="Edit">${Icons.svg('pencil', 14)}</button>
-            <button class="toolbar-btn" data-action="delete" data-tooltip="Delete" style="color:var(--danger)">${Icons.svg('trash', 14)}</button>` : ''}
+            <button class="toolbar-btn" data-action="edit" data-tooltip="Edit" aria-label="Edit deck">${Icons.svg('pencil', 14)}</button>
+            <button class="toolbar-btn" data-action="delete" data-tooltip="Delete" aria-label="Delete deck" style="color:var(--danger)">${Icons.svg('trash', 14)}</button>` : ''}
           <button class="like-btn${liked ? ' liked' : ''}" data-action="like" aria-label="${liked ? 'Unlike' : 'Like'}">${Icons.svg('heart', 16, liked ? 'ui-icon liked-heart' : 'ui-icon')}</button>
         </div>
       </div>
@@ -445,16 +446,23 @@ const Slides = (() => {
     else if (savedCat === 'Other') { customInput.style.display = 'block'; customInput.value = ''; }
     else { customInput.style.display = 'none'; customInput.value = ''; }
 
+    lastModalTrigger = document.activeElement;
     container.querySelector('#gl-desc').value = deck?.description || '';
     container.querySelector('#gl-tags').value = (deck?.tags || []).join(', ');
     pendingImages = (deck?.images || []).slice();
     renderThumbs(container);
     backdrop.classList.add('open');
+    if (modalEscHandler) document.removeEventListener('keydown', modalEscHandler);
+    modalEscHandler = e => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(container); };
+    document.addEventListener('keydown', modalEscHandler);
     setTimeout(() => container.querySelector('#gl-title')?.focus(), 50);
   }
 
   function closeModal(container) {
     container.querySelector('#gl-modal-backdrop')?.classList.remove('open');
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    lastModalTrigger = null;
   }
 
   function renderThumbs(container) {
@@ -522,8 +530,9 @@ const Slides = (() => {
 
     keyHandler = e => {
       if (e.target.closest('.modal-backdrop')) return;
-      const tag = document.activeElement.tagName;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || Boolean(active && active.isContentEditable)) return;
       if (view !== 'slide') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); slideBy(container, -1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); slideBy(container, 1); }
@@ -536,6 +545,7 @@ const Slides = (() => {
   function escAttr(s) { return App.escapeAttr(s); }
   function unmount() {
     if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    if (modalEscHandler) { document.removeEventListener('keydown', modalEscHandler); modalEscHandler = null; }
     const fab = document.getElementById('page-fab');
     if (fab) fab.remove();
   }
