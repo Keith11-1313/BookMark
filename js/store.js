@@ -56,13 +56,15 @@ const Store = (() => {
 
   // ── Load ───────────────────────────────────────────────────
   async function load(key) {
+    if (!PATHS[key]) return [];
     if (jsonCache[key]) { mergeIntoCache(key); return cache[key]; }
     try {
       const res = await fetch(PATHS[key]);
       if (!res.ok) throw new Error(res.status);
       jsonCache[key] = await res.json();
     } catch {
-      jsonCache[key] = [];
+      // Do not cache empty array on failure so subsequent load() calls can retry
+      delete jsonCache[key];
     }
     mergeIntoCache(key);
     return cache[key];

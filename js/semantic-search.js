@@ -178,20 +178,22 @@ const SemanticSearch = (() => {
   }
 
   async function loadPrecomputed() {
-    if (precomputedLoaded) return;
-    precomputedLoaded = true;
+    if (precomputedLoaded) return true;
     try {
       const res = await fetch(EMBEDDINGS_URL);
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const data = await res.json();
-      if (!data || data.model !== MODEL_ID || !Array.isArray(data.items)) return;
+      if (!data || data.model !== MODEL_ID || !Array.isArray(data.items)) return false;
       for (const entry of data.items) {
         if (entry && entry.type && entry.id && Array.isArray(entry.v)) {
           vectors.set(itemKey(entry.type, entry.id), new Float32Array(entry.v));
         }
       }
+      precomputedLoaded = true;
+      return true;
     } catch {
-      // No precomputed embeddings available — fall back to browser indexing
+      // No precomputed embeddings available — allow retry and fall back to browser indexing
+      return false;
     }
   }
 
