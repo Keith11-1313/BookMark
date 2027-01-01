@@ -294,8 +294,11 @@ const Notes = (() => {
       // Delete
       panel.querySelector('#btn-delete-note')?.addEventListener('click', () => {
         App.confirm('Delete this note? This cannot be undone.', () => {
+          if (!Store.removeUser('notes', id)) {
+            App.toast('Could not delete note (storage unavailable)', 'error');
+            return;
+          }
           cancelPendingSave();
-          Store.removeUser('notes', id);
           closeViewer(container, true);
           App.toast('Note deleted', 'success');
         });

@@ -530,7 +530,10 @@ const Links = (() => {
     card.querySelector('[data-action="delete"]')?.addEventListener('click', e => {
       e.stopPropagation();
       App.confirm('Delete this bookmark?', () => {
-        Store.removeUser('bookmarks', card.dataset.id);
+        if (!Store.removeUser('bookmarks', card.dataset.id)) {
+          App.toast('Could not delete bookmark (storage unavailable)', 'error');
+          return;
+        }
         App.toast('Bookmark deleted', 'success');
         allLinks = Store.get('bookmarks');
         renderDuplicateWarning(container);

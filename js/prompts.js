@@ -342,7 +342,10 @@ const Prompts = (() => {
     card.querySelector('[data-action="delete"]')?.addEventListener('click', e => {
       e.stopPropagation();
       App.confirm('Delete this prompt?', () => {
-        Store.removeUser('prompts', card.dataset.id);
+        if (!Store.removeUser('prompts', card.dataset.id)) {
+          App.toast('Could not delete prompt (storage unavailable)', 'error');
+          return;
+        }
         if (activeId === card.dataset.id) closeViewer(container);
         App.toast('Prompt deleted', 'success');
         refreshList(container);
