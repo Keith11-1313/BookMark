@@ -3093,5 +3093,131 @@
     "notes": "Library of copy-ready Three.js components, website templates, WebGL backgrounds and UI effects.",
     "favicon": "https://www.google.com/s2/favicons?domain=threeui.com&sz=32",
     "createdAt": "2027-01-01T10:45:00"
+  },
+  {
+    "id": "https://gesso.build/",
+    "url": "https://gesso.build/",
+    "title": "Gesso",
+    "category": "Design Tools",
+    "tags": [
+      "ai-design",
+      "ui-design",
+      "sketch-to-ui"
+    ],
+    "notes": "AI design tool that turns descriptions or sketches into product UI screens, with canvas editing and HTML, CSS and token export.",
+    "favicon": "https://www.google.com/s2/favicons?domain=gesso.build&sz=32",
+    "createdAt": "2027-01-01T10:50:00"
+  },
+  {
+    "id": "https://bookofshapes.com/",
+    "url": "https://bookofshapes.com/",
+    "title": "Book of Shapes",
+    "category": "Assets",
+    "tags": [
+      "svg",
+      "generative-art",
+      "patterns"
+    ],
+    "notes": "Free collection of customizable generative SVG patterns that can be downloaded as SVG or pasted into Figma.",
+    "favicon": "https://www.google.com/s2/favicons?domain=bookofshapes.com&sz=32",
+    "createdAt": "2027-01-01T10:55:00"
+  },
+  {
+    "id": "https://before.click/",
+    "url": "https://before.click/",
+    "title": "before",
+    "category": "Design Inspiration",
+    "tags": [
+      "app-store",
+      "screenshots",
+      "aso"
+    ],
+    "notes": "Curated gallery of App Store screenshots, paywalls, onboarding flows and icons from iOS and Mac apps.",
+    "favicon": "https://www.google.com/s2/favicons?domain=before.click&sz=32",
+    "createdAt": "2027-01-01T11:00:00"
+  },
+  {
+    "id": "https://icon.museum/",
+    "url": "https://icon.museum/",
+    "title": "Icon Museum",
+    "category": "Design Inspiration",
+    "tags": [
+      "app-icons",
+      "ios",
+      "macos"
+    ],
+    "notes": "Curated gallery of iOS and macOS app icons.",
+    "favicon": "https://www.google.com/s2/favicons?domain=icon.museum&sz=32",
+    "createdAt": "2027-01-01T11:00:00"
+  },
+  {
+    "id": "https://www.appshot.gallery/",
+    "url": "https://www.appshot.gallery/",
+    "title": "Appshot Gallery",
+    "category": "Design Inspiration",
+    "tags": [
+      "app-store",
+      "screenshots",
+      "mobile-design"
+    ],
+    "notes": "Gallery of App Store screenshots from handpicked apps, browsable by style, color and category.",
+    "favicon": "https://www.google.com/s2/favicons?domain=appshot.gallery&sz=32",
+    "createdAt": "2027-01-01T11:00:00"
+  },
+  {
+    "id": "https://goey-toast.vercel.app/",
+    "url": "https://goey-toast.vercel.app/",
+    "title": "gooey-toast",
+    "category": "Libraries/Frameworks",
+    "tags": [
+      "react",
+      "toast-notifications",
+      "animation"
+    ],
+    "notes": "React library for morphing toast notifications with blob animations, promise tracking and customization.",
+    "favicon": "https://www.google.com/s2/favicons?domain=goey-toast.vercel.app&sz=32",
+    "createdAt": "2027-01-01T11:00:00"
+  },
+  {
+    "id": "https://www.carcarekiosk.com/",
+    "url": "https://www.carcarekiosk.com/",
+    "title": "CarCareKiosk",
+    "category": "Learning",
+    "tags": [
+      "car-maintenance",
+      "diy-repair",
+      "video-tutorials"
+    ],
+    "notes": "Free how-to videos for car repair and maintenance, organized by vehicle make and model.",
+    "favicon": "https://www.google.com/s2/favicons?domain=carcarekiosk.com&sz=32",
+    "createdAt": "2027-01-01T11:00:00"
+  },
+  {
+    "id": "https://humanbenchmark.com/",
+    "url": "https://humanbenchmark.com/",
+    "title": "Human Benchmark",
+    "category": "Games",
+    "tags": [
+      "reaction-time",
+      "benchmark",
+      "browser-games"
+    ],
+    "notes": "Browser-based site with a reaction time test that scores your performance against a standard.",
+    "favicon": "https://www.google.com/s2/favicons?domain=humanbenchmark.com&sz=32",
+    "createdAt": "2027-01-01T11:05:00"
+  },
+  {
+    "id": "https://new.cheatography.com/",
+    "url": "https://new.cheatography.com/",
+    "title": "Cheatography",
+    "category": "Learning",
+    "tags": [
+      "cheat-sheets",
+      "quick-reference",
+      "programming"
+    ],
+    "notes": "Site for finding and creating cheat sheets and quick references on programming, software, education and other topics.",
+    "favicon": "https://www.google.com/s2/favicons?domain=new.cheatography.com&sz=32",
+    "createdAt": "2027-01-01T11:10:00"
   }
 ]
