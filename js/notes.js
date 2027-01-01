@@ -22,6 +22,9 @@ const Notes = (() => {
     bindEvents(container);
     renderNotesList(container);
     renderFab(container);
+    if (_pendingSave && allNotes.some(n => n.id === _pendingSave.id)) {
+      openViewer(_pendingSave.id, container);
+    }
   }
 
   // ── Shell ─────────────────────────────────────────────────
@@ -174,11 +177,16 @@ const Notes = (() => {
 
   // ── Viewer / Editor ────────────────────────────────────────
   function openViewer(id, container) {
-    flushSave(false);
+    if (_pendingSave && _pendingSave.id !== id && !flushSave(false)) {
+      return;
+    }
     allNotes = Store.get('notes');
     const note = allNotes.find(n => n.id === id); if (!note) return;
     activeId = id;
     const isUser = !!note._isUser;
+    const hasDraft = Boolean(_pendingSave && _pendingSave.id === id);
+    const displayTitle = hasDraft ? _pendingSave.title : (note.title || '');
+    const displayBody = hasDraft ? _pendingSave.body : (note.body || '');
 
     const layout = container.querySelector('#notes-layout');
     layout.classList.add('has-editor');
@@ -219,8 +227,8 @@ const Notes = (() => {
       ${isUser ? buildEditorToolbar() : ''}
       <div class="editor-meta">
         ${isUser
-          ? `<input class="editor-title-input" id="note-title" type="text" placeholder="Note title…" value="${escAttr(note.title || '')}">`
-          : `<div style="font-weight:700;font-size:var(--text-lg);color:var(--text-primary)">${escHtml(note.title || 'Untitled')}</div>`
+          ? `<input class="editor-title-input" id="note-title" type="text" placeholder="Note title…" value="${escAttr(displayTitle)}">`
+          : `<div style="font-weight:700;font-size:var(--text-lg);color:var(--text-primary)">${escHtml(displayTitle || 'Untitled')}</div>`
         }
         <span class="editor-save-status">${App.formatDateFull(note.updatedAt || note.createdAt)}</span>
       </div>
@@ -229,7 +237,7 @@ const Notes = (() => {
            id="note-body"
            ${isUser ? 'contenteditable="true" data-placeholder="Start writing your note…"' : ''}
            style="padding:var(--space-4);line-height:1.7;color:var(--text-secondary)"
-      >${isUser ? (note.body || '') : (note.body || '<p style="color:var(--text-muted)">No content</p>')}</div>
+      >${isUser ? displayBody : (displayBody || '<p style="color:var(--text-muted)">No content</p>')}</div>
       ${linkedChips ? `<div class="editor-linked"><div class="linked-header"><span>${Icons.svg('link', 12)} Linked Bookmarks</span></div><div class="linked-chips">${linkedChips}</div></div>` : ''}
       ${isUser ? `
         <div class="editor-linked" style="border-top:1px solid var(--border);padding:var(--space-3) var(--space-4);background:var(--bg-tertiary)">
@@ -244,6 +252,15 @@ const Notes = (() => {
     panel.querySelector('#btn-close-editor')?.addEventListener('click', () => closeViewer(container));
 
     if (isUser) {
+      if (hasDraft) {
+        _pendingSave.panel = panel;
+        const statusEl = panel.querySelector('#save-status');
+        if (statusEl) {
+          statusEl.textContent = 'Save failed — unsaved draft kept';
+          statusEl.className = 'editor-save-status error';
+        }
+      }
+
       // Title auto-save
       const titleInput = panel.querySelector('#note-title');
       titleInput?.addEventListener('input', () => scheduleSave(id, panel));
@@ -279,7 +296,7 @@ const Notes = (() => {
         App.confirm('Delete this note? This cannot be undone.', () => {
           cancelPendingSave();
           Store.removeUser('notes', id);
-          closeViewer(container);
+          closeViewer(container, true);
           App.toast('Note deleted', 'success');
         });
       });
@@ -328,34 +345,59 @@ const Notes = (() => {
   }
 
   function flushSave(refresh = false) {
-    if (!_pendingSave) return false;
+    if (!_pendingSave) return true;
+    clearTimeout(_saveTimer);
+    _saveTimer = null;
+
     const { id, panel } = _pendingSave;
-    cancelPendingSave();
-    const title = panel.querySelector('#note-title')?.value || '';
-    const body = panel.querySelector('#note-body')?.innerHTML || '';
+    const titleEl = panel ? panel.querySelector('#note-title') : null;
+    const bodyEl = panel ? panel.querySelector('#note-body') : null;
+    const title = titleEl ? titleEl.value : _pendingSave.title;
+    const body = bodyEl ? bodyEl.innerHTML : _pendingSave.body;
+
+    // Update draft snapshot before persisting so a failed write never loses edits
+    _pendingSave = { id, panel, title, body };
+
     const saved = Store.updateUser('notes', id, { title, body });
-    const statusEl = panel.querySelector('#save-status');
+    const statusEl = panel ? panel.querySelector('#save-status') : null;
+    if (saved) {
+      _pendingSave = null;
+      if (statusEl) {
+        statusEl.textContent = 'Saved';
+        statusEl.className = 'editor-save-status saved';
+      }
+      if (refresh && panel) {
+        renderNotesList(panel.closest('[id="page-content"]') || document.getElementById('page-content'));
+      }
+      return true;
+    }
+
     if (statusEl) {
-      statusEl.textContent = saved ? 'Saved' : 'Save failed';
-      statusEl.className = saved ? 'editor-save-status saved' : 'editor-save-status error';
+      statusEl.textContent = 'Save failed — unsaved draft kept';
+      statusEl.className = 'editor-save-status error';
     }
-    if (!saved) App.toast('Could not save note (storage full or unavailable)', 'error');
-    if (refresh) {
-      renderNotesList(panel.closest('[id="page-content"]') || document.getElementById('page-content'));
-    }
-    return Boolean(saved);
+    App.toast('Could not save note — unsaved draft kept. Retry when storage is available.', 'error');
+    return false;
   }
 
   function scheduleSave(id, panel) {
     const statusEl = panel.querySelector('#save-status');
     if (statusEl) { statusEl.textContent = 'Saving…'; statusEl.className = 'editor-save-status saving'; }
     clearTimeout(_saveTimer);
-    _pendingSave = { id, panel };
+    const titleEl = panel.querySelector('#note-title');
+    const bodyEl = panel.querySelector('#note-body');
+    const prev = _pendingSave && _pendingSave.id === id ? _pendingSave : null;
+    _pendingSave = {
+      id,
+      panel,
+      title: titleEl ? titleEl.value : (prev ? prev.title : ''),
+      body: bodyEl ? bodyEl.innerHTML : (prev ? prev.body : '')
+    };
     _saveTimer = setTimeout(() => flushSave(true), 600);
   }
 
-  function closeViewer(container) {
-    flushSave(false);
+  function closeViewer(container, force = false) {
+    if (!force && !flushSave(false)) return;
     activeId = null;
     container.querySelector('#notes-layout')?.classList.remove('has-editor');
     container.querySelector('.note-editor-panel')?.remove();
@@ -390,6 +432,7 @@ const Notes = (() => {
   function escAttr(s) { return App.escapeAttr(s); }
   function unmount() {
     flushSave(false);
+    if (_pendingSave) _pendingSave.panel = null;
     activeId = null;
     const fab = document.getElementById('page-fab');
     if (fab) fab.remove();
