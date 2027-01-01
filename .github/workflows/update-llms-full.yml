@@ -3,7 +3,7 @@ name: Update llms-full.txt
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - 'data/*.json'
       - 'scripts/generate-llms-full.js'
