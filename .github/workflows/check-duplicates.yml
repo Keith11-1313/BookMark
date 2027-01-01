@@ -3,12 +3,18 @@ name: Check Duplicate Entries
 on:
   push:
     paths:
-      - 'data/*.json'
+      - 'data/bookmarks.json'
+      - 'data/notes.json'
+      - 'data/prompts.json'
+      - 'data/slides.json'
       - 'scripts/check-duplicates.js'
       - '.github/workflows/check-duplicates.yml'
   pull_request:
     paths:
-      - 'data/*.json'
+      - 'data/bookmarks.json'
+      - 'data/notes.json'
+      - 'data/prompts.json'
+      - 'data/slides.json'
       - 'scripts/check-duplicates.js'
       - '.github/workflows/check-duplicates.yml'
   workflow_dispatch:
@@ -25,5 +31,5 @@ jobs:
         with:
           node-version: 20
 
-      - name: Check data/*.json for duplicates
+      - name: Check curated data files for duplicates
         run: node scripts/check-duplicates.js

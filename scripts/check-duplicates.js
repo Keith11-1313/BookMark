@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
+// Explicit allowlist of curated array files; generated files like data/embeddings.json are intentionally ignored.
 const FILES = [
   { name: 'bookmarks.json', urlCheck: true },
   { name: 'notes.json', urlCheck: false },
