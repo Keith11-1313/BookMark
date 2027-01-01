@@ -116,9 +116,10 @@ const Notes = (() => {
 
     grid.innerHTML = data.map(n => {
       const liked = Store.isLiked('notes', n.id);
+      const accentColor = safeColor(n.color);
       return `
       <div class="note-card${n.id === activeId ? ' active' : ''}" data-id="${escAttr(n.id)}" tabindex="0" role="button" aria-label="Open note: ${escAttr(n.title || 'Untitled')}">
-        ${n.color ? `<div class="note-card-accent" style="background:${n.color}"></div>` : ''}
+        ${accentColor ? `<div class="note-card-accent" style="background:${accentColor}"></div>` : ''}
         <div class="note-card-header">
           <div class="note-card-title">${escHtml(n.title || 'Untitled')}</div>
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
@@ -378,6 +379,11 @@ const Notes = (() => {
     el.innerHTML = SmartAdd.hintHtml(q, type);
     el.style.display = 'flex';
     el.querySelector('[data-smart-add]')?.addEventListener('click', () => SmartAdd.routeTo(type, q));
+  }
+
+  function safeColor(value) {
+    const s = String(value || '').trim();
+    return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '';
   }
 
   function escHtml(s) { return App.escapeHtml(s); }

@@ -38,7 +38,7 @@ const Slides = (() => {
     const fromData = Store.get('slides').map(d => d.category).filter(Boolean);
     const custom = readCustomCats();
     const all = [...new Set([...CATEGORIES.filter(c => c !== 'Other'), ...fromData, ...custom, 'Other'])];
-    return all.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+    return all.map(c => `<option value="${escAttr(c)}">${escHtml(c)}</option>`).join('');
   }
   function resolveCategory(container) {
     const sel = container.querySelector('#gl-category')?.value || 'Other';
