@@ -277,7 +277,7 @@ const Links = (() => {
 
     lastModalTrigger = document.activeElement;
     container.querySelector('#bm-tags').value = (bookmark?.tags || []).join(', ');
-    container.querySelector('#bm-notes').value = bookmark?.notes || '';
+    container.querySelector('#bm-notes').value = bookmark?.id ? getNote(bookmark) : (bookmark?.notes || '');
     hideDupWarningModal(container);
     backdrop.classList.add('open');
     if (modalEscHandler) document.removeEventListener('keydown', modalEscHandler);
@@ -347,6 +347,9 @@ const Links = (() => {
         App.toast('Could not save bookmark (storage full or unavailable)', 'error');
         return;
       }
+      // Clear any inline override so the edited bookmark note is the single source of truth
+      try { localStorage.removeItem('bm_note_' + editId); } catch {}
+      if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', editId);
       App.toast('Bookmark updated', 'success');
     } else {
       if (!Store.addUser('bookmarks', data)) {

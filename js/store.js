@@ -174,9 +174,27 @@ const Store = (() => {
     const filtered = items.filter(i => i.id !== id);
     if (filtered.length === items.length) return false;
     if (!writeUserItems(type, filtered)) return false;
+    // Remove orphaned likes and inline bookmark note overrides
+    const likes = getLikes(type);
+    if (likes.includes(id)) {
+      try { localStorage.setItem('likes_' + type, JSON.stringify(likes.filter(x => x !== id))); } catch {}
+    }
+    if (type === 'bookmarks') {
+      try { localStorage.removeItem('bm_note_' + id); } catch {}
+    }
     mergeIntoCache(type);
     if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
     return true;
+  }
+
+  function getBookmarkEffectiveNotes(b) {
+    if (!b || !b.id) return b?.notes || '';
+    try {
+      const override = localStorage.getItem('bm_note_' + b.id);
+      return override !== null ? override : (b.notes || '');
+    } catch {
+      return b.notes || '';
+    }
   }
 
   // ── Search ─────────────────────────────────────────────────
@@ -187,7 +205,7 @@ const Store = (() => {
     (cache.bookmarks || []).filter(b =>
       (b.title || '').toLowerCase().includes(q) ||
       (b.url   || '').toLowerCase().includes(q) ||
-      (b.notes || '').toLowerCase().includes(q) ||
+      getBookmarkEffectiveNotes(b).toLowerCase().includes(q) ||
       (b.tags  || []).some(t => t.toLowerCase().includes(q))
     ).forEach(b => results.push({ type: 'link', item: b }));
 
