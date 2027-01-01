@@ -571,8 +571,12 @@ const Links = (() => {
     function closeEdit(save) {
       if (!display || !textarea || !actions) return;
       if (save) {
-        if (saveNote(card.dataset.id, textarea.value.trim())) App.toast('Note saved locally', 'success');
-        else App.toast('Could not save note (storage full or unavailable)', 'error');
+        if (!saveNote(card.dataset.id, textarea.value.trim())) {
+          App.toast('Could not save note (storage full or unavailable)', 'error');
+          textarea.focus();
+          return;
+        }
+        App.toast('Note saved locally', 'success');
       }
       display.style.display = '';
       textarea.style.display = 'none';
