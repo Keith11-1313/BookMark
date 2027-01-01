@@ -5,7 +5,10 @@ on:
     branches:
       - master
     paths:
-      - 'data/*.json'
+      - 'data/bookmarks.json'
+      - 'data/notes.json'
+      - 'data/prompts.json'
+      - 'data/slides.json'
       - 'scripts/generate-llms-full.js'
       - '.github/workflows/update-llms-full.yml'
   workflow_dispatch:
