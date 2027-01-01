@@ -5,7 +5,7 @@
 > Source files: data/bookmarks.json, data/notes.json, data/prompts.json, data/slides.json.
 > App: https://keith11-1313.github.io/BookMark/ — Summary: https://keith11-1313.github.io/BookMark/llms.txt
 
-## Bookmarks (202)
+## Bookmarks (209)
 
 ### AI (11)
 
@@ -75,7 +75,7 @@
   Open lyrics database with plain and synced lyrics served as clean JSON, no signup required.
   Tags: lyrics, music, json-api
 
-### Assets (26)
+### Assets (27)
 
 - [Dareful](https://dareful.com/)
   Completely free 4K & HD stock video footage (nature, aerial, travel, etc.) under a Creative Commons Attribution license.
@@ -181,6 +181,10 @@
   Kay Lousberg’s collection of stylized low-poly 3D game asset packs, including characters, dungeons, platformer scenery, and city-building props. Individual packs are available separately, with free and paid options.
   Tags: game-assets, low-poly, 3d-models
 
+- [SkeuDesign](https://www.skeudesign.com/)
+  Library of skeuomorphic 3D-style PNG icons with an AI studio for generating custom ones.
+  Tags: icons, skeuomorphism, ai
+
 ### Business (3)
 
 - [The Hustle Blower](https://thehustleblower.com/)
@@ -243,7 +247,7 @@
   Fast color palette generator and explorer for designers and developers.
   Tags: color-palette, generator, design-tool
 
-### Design Inspiration (8)
+### Design Inspiration (9)
 
 - [CTA.gallery](https://www.cta.gallery/)
   Gallery of call-to-action examples for landing pages, product sites, and conversion-focused design.
@@ -277,7 +281,11 @@
   Independent archive of real-world typography, searchable by typeface, topic, and format for design research and inspiration.
   Tags: typography, font-pairing, design-reference
 
-### Design Tools (11)
+- [Recent](https://recent.design/)
+  Curated design inspiration gallery covering web, interface, branding, motion, illustration, posters and print.
+  Tags: inspiration, ui-design, motion
+
+### Design Tools (13)
 
 - [Flutter Tilt](https://amoshuke.github.io/flutter_tilt_book/en/v4/)
   Flutter package documentation and demos for creating tilt-based 3D card and book interactions.
@@ -322,6 +330,14 @@
 - [Geometric Art](https://geometric-art.com/)
   Browser-based studio that transforms photos and videos into geometric line art, with local processing and PNG or MP4 export.
   Tags: generative-art, image-effects, video-effects
+
+- [Swishy](https://www.swishy.ai/)
+  AI motion design tool with templates for creating animations and motion graphics, exportable to MP4, MOV and GIF.
+  Tags: ai, motion-graphics, animation
+
+- [animos](https://animos.app/)
+  Browser-based tool with 25 animation templates for showcasing design images or videos, with MP4/WebM export.
+  Tags: motion-graphics, templates, web-based
 
 ### Developer Tools (15)
 
@@ -499,7 +515,7 @@
   Search engine for online courses from universities and platforms — filter by free, certificate, or subject.
   Tags: courses, mooc, free, directory
 
-### Libraries/Frameworks (25)
+### Libraries/Frameworks (28)
 
 - [Componentry](https://componentry.dev/)
   Free, copy-paste library of animated React UI components (Tailwind CSS, TypeScript, Framer Motion), installable via the shadcn CLI.
@@ -600,6 +616,18 @@
 - [Base UI](https://base-ui.com/)
   Unstyled React components for building accessible component libraries, interfaces, and web applications.
   Tags: react, ui-components, accessibility
+
+- [Hairline](https://hairline.lucasmarkes.com/)
+  MIT-licensed, dependency-free library of 33 interactive isometric SVG line figures that respond to the pointer, for React or plain DOM.
+  Tags: svg, react, illustrations
+
+- [page-mascot](https://koboyo.com/page-mascot)
+  React mascot that follows the cursor and blinks when poked, with 52 ready-made characters and an agent skill for drawing new ones.
+  Tags: react, mascot, agent-skills
+
+- [Aceternity UI](https://ui.aceternity.com/)
+  React component library with copy-paste components, blocks and templates built with Tailwind CSS and Motion, in free and paid tiers.
+  Tags: react, tailwind-css, ui-components
 
 ### Lifestyle (13)
 
@@ -1242,25 +1270,38 @@ Repository Tools & AI Context
 
 Replace `github.com` with `gitdiagram.com` to explore a repository as an interactive architecture diagram.
 
-`https://github.com/user/repository
-https://gitdiagram.com/user/repository`
+```
+https://github.com/user/repository
+https://gitdiagram.com/user/repository
+```
+
 Useful for understanding unfamiliar repositories, project structure, and relationships between modules before reading code.
 
 2. GitIngest — Convert a repository into AI context
 
 Replace `github.com` with `gitingest.com` to create a prompt-friendly text digest.
 
-`https://gitingest.com/user/repository`
+```
+https://gitingest.com/user/repository
+```
+
 Output includes a directory tree, file contents, a summary, and copy/download options. Use file filters or target a folder when the repository is too large:
 
-`https://gitingest.com/user/repository/tree/main/src`
+```
+https://gitingest.com/user/repository/tree/main/src
+```
+
 CLI alternative:
 
-`pip install gitingest
-gitingest https://github.com/user/repository`
+```
+pip install gitingest
+gitingest https://github.com/user/repository
+```
+
 Example prompt to accompany the digest:
 
-`Audit this project's architecture.
+```
+Audit this project's architecture.
 
 Look for:
 - unnecessary complexity
@@ -1268,27 +1309,41 @@ Look for:
 - inconsistent naming
 - security problems
 - bad folder organization
-- maintainability issues`
+- maintainability issues
+```
+
 3. DeepWiki — AI-generated repository documentation
 
-`https://deepwiki.com/user/repository`
+```
+https://deepwiki.com/user/repository
+```
+
 Useful for architecture explanations, learning unfamiliar codebases, and asking questions about a project. Documentation availability depends on repository indexing; verify generated explanations against the source.
 
 4. GitHub.dev — Edit in browser-based VS Code
 
 Replace `github.com` with `github.dev`, or press `.` while viewing a repository.
 
-`https://github.dev/user/repository`
+```
+https://github.dev/user/repository
+```
+
 Useful for quick edits, code search, small commits, and reviews without cloning. This is a web editor, not a full compute environment for running builds or terminals.
 
 5. GitHub1s — Browse with a VS Code-style interface
 
-`https://github1s.com/user/repository`
+```
+https://github1s.com/user/repository
+```
+
 Useful for reading code, exploring repositories, and navigating large folder structures.
 
 6. GitMCP — Connect repository context to an AI assistant
 
-`https://gitmcp.io/user/repository`
+```
+https://gitmcp.io/user/repository
+```
+
 Configure this URL as a remote MCP server in a compatible assistant, such as Claude, Cursor, or Cline. GitMCP provides access to public repository documentation and code context without manually pasting everything.
 
 Native GitHub URL Tricks
@@ -1297,36 +1352,54 @@ Native GitHub URL Tricks
 
 Replace `github.com` with `raw.githubusercontent.com` and remove `/blob/`:
 
-`https://github.com/user/repository/blob/main/file.json
-https://raw.githubusercontent.com/user/repository/main/file.json`
+```
+https://github.com/user/repository/blob/main/file.json
+https://raw.githubusercontent.com/user/repository/main/file.json
+```
+
 Useful for downloading JSON, configuration files, scripts, and source files directly.
 
 8. Compare branches or commits
 
-`https://github.com/user/repository/compare/main...dev
-https://github.com/user/repository/compare/COMMIT1...COMMIT2`
+```
+https://github.com/user/repository/compare/main...dev
+https://github.com/user/repository/compare/COMMIT1...COMMIT2
+```
+
 The three-dot comparison shows changes from the common ancestor to the second reference, rather than every difference between the two branch tips. Useful for reviewing proposed changes and investigating regressions.
 
 9. Download a pull request as a diff
 
 Append `.diff` to a pull request URL:
 
-`https://github.com/user/repository/pull/123.diff`
+```
+https://github.com/user/repository/pull/123.diff
+```
+
 Use the raw diff for focused code review. Example prompt:
 
-`Review this pull request.
+```
+Review this pull request.
 
 Look for:
 - bugs
 - regressions
 - security issues
-- unnecessary complexity`
+- unnecessary complexity
+```
+
 10. Download a pull request as a patch
 
-`https://github.com/user/repository/pull/123.patch`
+```
+https://github.com/user/repository/pull/123.patch
+```
+
 A patch includes commit information alongside code changes. After downloading and reviewing it, check whether it applies cleanly:
 
-`git apply --check changes.patch`
+```
+git apply --check changes.patch
+```
+
 Use `git apply changes.patch` to apply changes without creating commits, or `git am changes.patch` to apply a mailbox-format patch as commits.
 
 11. Link to specific code lines
@@ -1342,42 +1415,60 @@ Useful for reviews, documentation, bug reports, and sharing exact code.
 
 While viewing a file, press `y`. GitHub replaces the branch name in the URL with the exact commit SHA, pinning the link to that version instead of a moving branch.
 
-`/blob/main/src/file.ts
-/blob/COMMIT_SHA/src/file.ts`
+```
+/blob/main/src/file.ts
+/blob/COMMIT_SHA/src/file.ts
+```
+
 Combine a commit-based URL with a line anchor for stable references in documentation, tutorials, and reviews.
 
 13. View Markdown source
 
 Append `?plain=1` to a Markdown file URL to inspect its source with line numbers. Add a line anchor when needed:
 
-`README.md?plain=1
-README.md?plain=1#L20-L30`
+```
+README.md?plain=1
+README.md?plain=1#L20-L30
+```
+
 Folder Downloads
 
 14. Download a single directory
 
 Open the third-party tool `https://download-directory.github.io/` and paste a GitHub folder URL:
 
-`https://github.com/user/repository/tree/main/assets`
+```
+https://github.com/user/repository/tree/main/assets
+```
+
 Useful when you only need `/assets`, `/docs`, `/examples`, or `/templates` instead of the full repository.
 
 Browser Development Environments
 
 15. StackBlitz
 
-`https://stackblitz.com/github/user/repository`
+```
+https://stackblitz.com/github/user/repository
+```
+
 Run compatible JavaScript, TypeScript, and Node-based web projects in a browser environment. Compatibility depends on the project's scripts, dependencies, and runtime requirements.
 
 16. CodeSandbox
 
-`https://codesandbox.io/p/github/user/repository`
+```
+https://codesandbox.io/p/github/user/repository
+```
+
 Open GitHub projects for web development, demos, and reproducible environments. Sign-in, setup, or plan requirements may apply.
 
 17. Gitpod
 
 Historical repository-launch URL pattern:
 
-`https://gitpod.io/#https://github.com/user/repository`
+```
+https://gitpod.io/#https://github.com/user/repository
+```
+
 Used to launch cloud development environments without local setup. Check current Gitpod availability and launch instructions before relying on this legacy pattern.
 
 File History
@@ -1386,8 +1477,11 @@ File History
 
 Replace `github.com` with `github.githistory.xyz` in a file URL:
 
-`https://github.com/user/repository/blob/main/file.js
-https://github.githistory.xyz/user/repository/blob/main/file.js`
+```
+https://github.com/user/repository/blob/main/file.js
+https://github.githistory.xyz/user/repository/blob/main/file.js
+```
+
 Useful for examining when code was added, how implementations evolved, and how refactors changed a file.
 
 GitHub Keyboard Shortcuts
@@ -1584,11 +1678,6 @@ Core idea
 
 Use proven primitives for behavior and accessibility, then customize the presentation through your own design system. This produces more reliable interfaces and avoids repeatedly implementing difficult interaction logic yourself.
 
-Linked bookmarks:
-- [Radix Primitives](https://www.radix-ui.com/primitives)
-- [Base UI](https://base-ui.com/)
-- [shadcn/ui](https://ui.shadcn.com/)
-
 ### Google Drive Direct Download Links
 
 Google Drive Direct Download Links
@@ -1616,7 +1705,7 @@ Important: The Google Drive file must have the appropriate sharing permission. I
 
 Workflow: Google Drive file → public share link → direct.whyfaithe.com → generated direct-download link → website or download button.
 
-## Slide decks (1)
+## Slide decks (2)
 
 ### Font Pairings
 Type combos that actually carry a layout — grab a pairing and drop it straight into your next design.
@@ -1629,3 +1718,18 @@ Tags: fonts, pairings, typography
 - Slide: https://keith11-1313.github.io/BookMark/assets/slides/font_pairings/5.jpg
 - Slide: https://keith11-1313.github.io/BookMark/assets/slides/font_pairings/6.jpg
 - Slide: https://keith11-1313.github.io/BookMark/assets/slides/font_pairings/7.jpg
+
+### UI Details That Beat AI Slop
+A cohesive 10-slide visual reference covering UI craftsmanship, mobile tab bar patterns, web page layouts, redesign steps, design & animation terms, and QA edge cases.
+Category: Design
+Tags: ui-design, craftsmanship, qa
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/1.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/2.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/3.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/4.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/5.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/6.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/7.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/8.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/9.jpg
+- Slide: https://keith11-1313.github.io/BookMark/assets/slides/ui_details/10.jpg

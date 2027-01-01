@@ -2802,15 +2802,15 @@
   },
   {
     "id": "https://tv.garden/",
-  "url": "https://tv.garden/",
-  "title": "TV Garden",
-  "category": "Entertainment",
-  "tags": [
-    "live-tv",
-    "iptv",
-    "global-channels"
-  ],
-  "notes": "Free browser-based directory for exploring global live TV streams by country, category, or interactive 3D globe.",
+    "url": "https://tv.garden/",
+    "title": "TV Garden",
+    "category": "Entertainment",
+    "tags": [
+      "live-tv",
+      "iptv",
+      "global-channels"
+    ],
+    "notes": "Free browser-based directory for exploring global live TV streams by country, category, or interactive 3D globe.",
     "favicon": "https://www.google.com/s2/favicons?domain=tv.garden&sz=32",
     "createdAt": "2026-09-18T13:15:00"
   },
@@ -2883,5 +2883,103 @@
     "notes": "Open-source agent skill for creating short project launch videos with music, motion, and share copy. Supports Claude Code and other coding agents; the classic workflow uses Hyperframes, with a leaner brag-slim option.",
     "favicon": "https://www.google.com/s2/favicons?domain=github.com&sz=32",
     "createdAt": "2026-10-29T16:19:55"
+  },
+  {
+    "id": "https://hairline.lucasmarkes.com/",
+    "url": "https://hairline.lucasmarkes.com/",
+    "title": "Hairline",
+    "category": "Libraries/Frameworks",
+    "tags": [
+      "svg",
+      "react",
+      "illustrations"
+    ],
+    "notes": "MIT-licensed, dependency-free library of 33 interactive isometric SVG line figures that respond to the pointer, for React or plain DOM.",
+    "favicon": "https://www.google.com/s2/favicons?domain=hairline.lucasmarkes.com&sz=32",
+    "createdAt": "2027-01-01T10:04:00"
+  },
+  {
+    "id": "https://koboyo.com/page-mascot",
+    "url": "https://koboyo.com/page-mascot",
+    "title": "page-mascot",
+    "category": "Libraries/Frameworks",
+    "tags": [
+      "react",
+      "mascot",
+      "agent-skills"
+    ],
+    "notes": "React mascot that follows the cursor and blinks when poked, with 52 ready-made characters and an agent skill for drawing new ones.",
+    "favicon": "https://www.google.com/s2/favicons?domain=koboyo.com&sz=32",
+    "createdAt": "2027-01-01T10:04:00"
+  },
+  {
+    "id": "https://www.swishy.ai/",
+    "url": "https://www.swishy.ai/",
+    "title": "Swishy",
+    "category": "Design Tools",
+    "tags": [
+      "ai",
+      "motion-graphics",
+      "animation"
+    ],
+    "notes": "AI motion design tool with templates for creating animations and motion graphics, exportable to MP4, MOV and GIF.",
+    "favicon": "https://www.google.com/s2/favicons?domain=swishy.ai&sz=32",
+    "createdAt": "2027-01-01T10:10:00"
+  },
+  {
+    "id": "https://recent.design/",
+    "url": "https://recent.design/",
+    "title": "Recent",
+    "category": "Design Inspiration",
+    "tags": [
+      "inspiration",
+      "ui-design",
+      "motion"
+    ],
+    "notes": "Curated design inspiration gallery covering web, interface, branding, motion, illustration, posters and print.",
+    "favicon": "https://www.google.com/s2/favicons?domain=recent.design&sz=32",
+    "createdAt": "2027-01-01T10:15:00"
+  },
+  {
+    "id": "https://ui.aceternity.com/",
+    "url": "https://ui.aceternity.com/",
+    "title": "Aceternity UI",
+    "category": "Libraries/Frameworks",
+    "tags": [
+      "react",
+      "tailwind-css",
+      "ui-components"
+    ],
+    "notes": "React component library with copy-paste components, blocks and templates built with Tailwind CSS and Motion, in free and paid tiers.",
+    "favicon": "https://www.google.com/s2/favicons?domain=ui.aceternity.com&sz=32",
+    "createdAt": "2027-01-01T10:15:00"
+  },
+  {
+    "id": "https://www.skeudesign.com/",
+    "url": "https://www.skeudesign.com/",
+    "title": "SkeuDesign",
+    "category": "Assets",
+    "tags": [
+      "icons",
+      "skeuomorphism",
+      "ai"
+    ],
+    "notes": "Library of skeuomorphic 3D-style PNG icons with an AI studio for generating custom ones.",
+    "favicon": "https://www.google.com/s2/favicons?domain=skeudesign.com&sz=32",
+    "createdAt": "2027-01-01T10:15:00"
+  },
+  {
+    "id": "https://animos.app/",
+    "url": "https://animos.app/",
+    "title": "animos",
+    "category": "Design Tools",
+    "tags": [
+      "motion-graphics",
+      "templates",
+      "web-based"
+    ],
+    "notes": "Browser-based tool with 25 animation templates for showcasing design images or videos, with MP4/WebM export.",
+    "favicon": "https://www.google.com/s2/favicons?domain=animos.app&sz=32",
+    "createdAt": "2027-01-01T10:20:00"
   }
 ]
