@@ -5,9 +5,9 @@
 > Source files: data/bookmarks.json, data/notes.json, data/prompts.json, data/slides.json.
 > App: https://keith11-1313.github.io/BookMark/ — Summary: https://keith11-1313.github.io/BookMark/llms.txt
 
-## Bookmarks (209)
+## Bookmarks (226)
 
-### AI (11)
+### AI (12)
 
 - [Manus](https://manus.im/)
   General-purpose AI agent that executes tasks and automates workflows, from building websites to running research.
@@ -53,6 +53,10 @@
   Open-source agent skill for creating short project launch videos with music, motion, and share copy. Supports Claude Code and other coding agents; the classic workflow uses Hyperframes, with a leaner brag-slim option.
   Tags: agent-skills, launch-video, ai-video
 
+- [Runable](https://runable.com/)
+  General-purpose AI agent for building, running and growing a business, including creating websites, slides and videos.
+  Tags: ai-agent, business, automation
+
 ### APIs (5)
 
 - [OpenSky Network](https://opensky-network.org/)
@@ -75,7 +79,7 @@
   Open lyrics database with plain and synced lyrics served as clean JSON, no signup required.
   Tags: lyrics, music, json-api
 
-### Assets (27)
+### Assets (31)
 
 - [Dareful](https://dareful.com/)
   Completely free 4K & HD stock video footage (nature, aerial, travel, etc.) under a Creative Commons Attribution license.
@@ -185,6 +189,22 @@
   Library of skeuomorphic 3D-style PNG icons with an AI studio for generating custom ones.
   Tags: icons, skeuomorphism, ai
 
+- [Unblast](https://unblast.com/)
+  Library of free mockups, fonts, icons, templates and graphics, with licence terms that vary by item.
+  Tags: mockups, fonts, icons
+
+- [Good Mockups](https://goodmockups.com/)
+  Library of free PSD mockups covering branding, devices, outdoor advertising and product packaging.
+  Tags: mockups, psd, branding
+
+- [Creatoom](https://creatoom.com/)
+  Store of free and paid PSD mockups for branding, advertising and graphic design.
+  Tags: mockups, psd, premium
+
+- [Book of Shapes](https://bookofshapes.com/)
+  Free collection of customizable generative SVG patterns that can be downloaded as SVG or pasted into Figma.
+  Tags: svg, generative-art, patterns
+
 ### Business (3)
 
 - [The Hustle Blower](https://thehustleblower.com/)
@@ -247,7 +267,7 @@
   Fast color palette generator and explorer for designers and developers.
   Tags: color-palette, generator, design-tool
 
-### Design Inspiration (9)
+### Design Inspiration (12)
 
 - [CTA.gallery](https://www.cta.gallery/)
   Gallery of call-to-action examples for landing pages, product sites, and conversion-focused design.
@@ -285,7 +305,19 @@
   Curated design inspiration gallery covering web, interface, branding, motion, illustration, posters and print.
   Tags: inspiration, ui-design, motion
 
-### Design Tools (13)
+- [before](https://before.click/)
+  Curated gallery of App Store screenshots, paywalls, onboarding flows and icons from iOS and Mac apps.
+  Tags: app-store, screenshots, aso
+
+- [Icon Museum](https://icon.museum/)
+  Curated gallery of iOS and macOS app icons.
+  Tags: app-icons, ios, macos
+
+- [Appshot Gallery](https://www.appshot.gallery/)
+  Gallery of App Store screenshots from handpicked apps, browsable by style, color and category.
+  Tags: app-store, screenshots, mobile-design
+
+### Design Tools (14)
 
 - [Flutter Tilt](https://amoshuke.github.io/flutter_tilt_book/en/v4/)
   Flutter package documentation and demos for creating tilt-based 3D card and book interactions.
@@ -339,7 +371,11 @@
   Browser-based tool with 25 animation templates for showcasing design images or videos, with MP4/WebM export.
   Tags: motion-graphics, templates, web-based
 
-### Developer Tools (15)
+- [Gesso](https://gesso.build/)
+  AI design tool that turns descriptions or sketches into product UI screens, with canvas editing and HTML, CSS and token export.
+  Tags: ai-design, ui-design, sketch-to-ui
+
+### Developer Tools (16)
 
 - [10x](https://www.10x.app/)
   AI-powered native iOS app builder for macOS — describe an app and it generates SwiftUI code, an Xcode project, and a simulator preview, plus App Store submission and marketing content.
@@ -401,6 +437,10 @@
   Free thedev.id subdomains for developers, claimed by adding a record to the public GitHub repository and opening a pull request.
   Tags: free-subdomains, developers, open-source
 
+- [img2threejs Showcase](https://img2threejs.io/)
+  Live showcase of procedural Three.js models rebuilt from single reference images, with inspectable geometry and source code.
+  Tags: three-js, procedural-3d, showcase
+
 ### Documentation (5)
 
 - [iFixit](https://www.ifixit.com/)
@@ -439,7 +479,7 @@
   Trading terminal for Hyperliquid perps and Polymarket predictions — real-time signals and smart-money tracking, backed by Polymarket.
   Tags: crypto, perpetuals, polymarket
 
-### Games (9)
+### Games (12)
 
 - [ZType](https://zty.pe/)
   Space-shooter typing game where you destroy enemies by typing the words attached to them.
@@ -477,7 +517,19 @@
   Full-table snooker in the browser with real physics — pot your way to a 147.
   Tags: snooker, physics, multiplayer, browser
 
-### Learning (9)
+- [Dungeon Scrawl](https://www.dungeonscrawl.com/)
+  Free tool for drawing old-school dungeon and battle maps, with scaled PDF and virtual tabletop exports.
+  Tags: map-maker, tabletop-rpg, dnd
+
+- [AirConsole](https://www.airconsole.com/)
+  Online game console with multiplayer games that use players' smartphones as gamepads.
+  Tags: multiplayer, party-games, browser-games
+
+- [Human Benchmark](https://humanbenchmark.com/)
+  Browser-based site with a reaction time test that scores your performance against a standard.
+  Tags: reaction-time, benchmark, browser-games
+
+### Learning (11)
 
 - [Learn Anything](https://learn-anything.xyz/)
   Open-source topic map of learning resources — search a subject and get community-vetted courses, videos, and articles.
@@ -515,7 +567,15 @@
   Search engine for online courses from universities and platforms — filter by free, certificate, or subject.
   Tags: courses, mooc, free, directory
 
-### Libraries/Frameworks (28)
+- [CarCareKiosk](https://www.carcarekiosk.com/)
+  Free how-to videos for car repair and maintenance, organized by vehicle make and model.
+  Tags: car-maintenance, diy-repair, video-tutorials
+
+- [Cheatography](https://new.cheatography.com/)
+  Site for finding and creating cheat sheets and quick references on programming, software, education and other topics.
+  Tags: cheat-sheets, quick-reference, programming
+
+### Libraries/Frameworks (30)
 
 - [Componentry](https://componentry.dev/)
   Free, copy-paste library of animated React UI components (Tailwind CSS, TypeScript, Framer Motion), installable via the shadcn CLI.
@@ -628,6 +688,14 @@
 - [Aceternity UI](https://ui.aceternity.com/)
   React component library with copy-paste components, blocks and templates built with Tailwind CSS and Motion, in free and paid tiers.
   Tags: react, tailwind-css, ui-components
+
+- [ThreeUI](https://threeui.com/)
+  Library of copy-ready Three.js components, website templates, WebGL backgrounds and UI effects.
+  Tags: three-js, webgl, ui-components
+
+- [gooey-toast](https://goey-toast.vercel.app/)
+  React library for morphing toast notifications with blob animations, promise tracking and customization.
+  Tags: react, toast-notifications, animation
 
 ### Lifestyle (13)
 
