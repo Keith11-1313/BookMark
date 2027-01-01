@@ -1,0 +1,47 @@
+name: Run Tests
+
+on:
+  push:
+    paths:
+      - 'js/*.js'
+      - 'scripts/*.js'
+      - 'tests/*.js'
+      - 'data/bookmarks.json'
+      - 'data/notes.json'
+      - 'data/prompts.json'
+      - 'data/slides.json'
+      - '.github/workflows/check-duplicates.yml'
+      - '.github/workflows/test.yml'
+  pull_request:
+    paths:
+      - 'js/*.js'
+      - 'scripts/*.js'
+      - 'tests/*.js'
+      - 'data/bookmarks.json'
+      - 'data/notes.json'
+      - 'data/prompts.json'
+      - 'data/slides.json'
+      - '.github/workflows/check-duplicates.yml'
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax-check JavaScript files
+        run: |
+          for file in js/*.js scripts/*.js tests/*.js; do
+            node --check "$file"
+          done
+
+      - name: Run zero-dependency test suite
+        run: node --test
