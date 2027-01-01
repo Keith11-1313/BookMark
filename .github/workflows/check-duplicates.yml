@@ -1,0 +1,29 @@
+name: Check Duplicate Entries
+
+on:
+  push:
+    paths:
+      - 'data/*.json'
+      - 'scripts/check-duplicates.js'
+      - '.github/workflows/check-duplicates.yml'
+  pull_request:
+    paths:
+      - 'data/*.json'
+      - 'scripts/check-duplicates.js'
+      - '.github/workflows/check-duplicates.yml'
+  workflow_dispatch:
+
+jobs:
+  check-duplicates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check data/*.json for duplicates
+        run: node scripts/check-duplicates.js
