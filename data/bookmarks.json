@@ -2981,5 +2981,131 @@
     "notes": "Browser-based tool with 25 animation templates for showcasing design images or videos, with MP4/WebM export.",
     "favicon": "https://www.google.com/s2/favicons?domain=animos.app&sz=32",
     "createdAt": "2027-01-01T10:20:00"
+  },
+  {
+    "id": "https://img2threejs.io/",
+    "url": "https://img2threejs.io/",
+    "title": "img2threejs Showcase",
+    "category": "Developer Tools",
+    "tags": [
+      "three-js",
+      "procedural-3d",
+      "showcase"
+    ],
+    "notes": "Live showcase of procedural Three.js models rebuilt from single reference images, with inspectable geometry and source code.",
+    "favicon": "https://www.google.com/s2/favicons?domain=img2threejs.io&sz=32",
+    "createdAt": "2027-01-01T10:25:00"
+  },
+  {
+    "id": "https://runable.com/",
+    "url": "https://runable.com/",
+    "title": "Runable",
+    "category": "AI",
+    "tags": [
+      "ai-agent",
+      "business",
+      "automation"
+    ],
+    "notes": "General-purpose AI agent for building, running and growing a business, including creating websites, slides and videos.",
+    "favicon": "https://www.google.com/s2/favicons?domain=runable.com&sz=32",
+    "createdAt": "2027-01-01T10:30:00"
+  },
+  {
+    "id": "https://www.dungeonscrawl.com/",
+    "url": "https://www.dungeonscrawl.com/",
+    "title": "Dungeon Scrawl",
+    "category": "Games",
+    "tags": [
+      "map-maker",
+      "tabletop-rpg",
+      "dnd"
+    ],
+    "notes": "Free tool for drawing old-school dungeon and battle maps, with scaled PDF and virtual tabletop exports.",
+    "favicon": "https://www.google.com/s2/favicons?domain=dungeonscrawl.com&sz=32",
+    "createdAt": "2027-01-01T10:30:00"
+  },
+  {
+    "id": "https://unblast.com/",
+    "url": "https://unblast.com/",
+    "title": "Unblast",
+    "category": "Assets",
+    "tags": [
+      "mockups",
+      "fonts",
+      "icons"
+    ],
+    "notes": "Library of free mockups, fonts, icons, templates and graphics, with licence terms that vary by item.",
+    "favicon": "https://www.google.com/s2/favicons?domain=unblast.com&sz=32",
+    "createdAt": "2027-01-01T10:40:00"
+  },
+  {
+    "id": "https://goodmockups.com/",
+    "url": "https://goodmockups.com/",
+    "title": "Good Mockups",
+    "category": "Assets",
+    "tags": [
+      "mockups",
+      "psd",
+      "branding"
+    ],
+    "notes": "Library of free PSD mockups covering branding, devices, outdoor advertising and product packaging.",
+    "favicon": "https://www.google.com/s2/favicons?domain=goodmockups.com&sz=32",
+    "createdAt": "2027-01-01T10:40:00"
+  },
+  {
+    "id": "https://creatoom.com/",
+    "url": "https://creatoom.com/",
+    "title": "Creatoom",
+    "category": "Assets",
+    "tags": [
+      "mockups",
+      "psd",
+      "premium"
+    ],
+    "notes": "Store of free and paid PSD mockups for branding, advertising and graphic design.",
+    "favicon": "https://www.google.com/s2/favicons?domain=creatoom.com&sz=32",
+    "createdAt": "2027-01-01T10:40:00"
+  },
+  {
+    "id": "https://www.airconsole.com/",
+    "url": "https://www.airconsole.com/",
+    "title": "AirConsole",
+    "category": "Games",
+    "tags": [
+      "multiplayer",
+      "party-games",
+      "browser-games"
+    ],
+    "notes": "Online game console with multiplayer games that use players' smartphones as gamepads.",
+    "favicon": "https://www.google.com/s2/favicons?domain=airconsole.com&sz=32",
+    "createdAt": "2027-01-01T10:40:00"
+  },
+  {
+    "id": "https://www.desktophut.com/",
+    "url": "https://www.desktophut.com/",
+    "title": "DesktopHut",
+    "category": "Assets",
+    "tags": [
+      "live-wallpapers",
+      "4k",
+      "desktop"
+    ],
+    "notes": "Gallery of free 4K and HD live wallpapers for Windows, Mac and mobile.",
+    "favicon": "https://www.google.com/s2/favicons?domain=desktophut.com&sz=32",
+    "createdAt": "2027-01-01T10:40:00"
+  },
+  {
+    "id": "https://threeui.com/",
+    "url": "https://threeui.com/",
+    "title": "ThreeUI",
+    "category": "Libraries/Frameworks",
+    "tags": [
+      "three-js",
+      "webgl",
+      "ui-components"
+    ],
+    "notes": "Library of copy-ready Three.js components, website templates, WebGL backgrounds and UI effects.",
+    "favicon": "https://www.google.com/s2/favicons?domain=threeui.com&sz=32",
+    "createdAt": "2027-01-01T10:45:00"
   }
 ]
