@@ -262,7 +262,7 @@ const CommandPalette = (() => {
       btn.addEventListener('click', () => {
         if (btn.dataset.type === 'link' && btn.dataset.id) {
           App.navigate('links');
-          setTimeout(() => Links.reveal?.(btn.dataset.id), 120);
+          Links.reveal?.(btn.dataset.id);
         } else {
           App.navigate(btn.dataset.route);
         }

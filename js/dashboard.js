@@ -143,7 +143,7 @@ const Dashboard = (() => {
     container.querySelector('#go-bookmarks')?.addEventListener('click', () => App.navigate('links'));
     container.querySelector('#go-design-tools')?.addEventListener('click', () => {
       App.navigate('links');
-      setTimeout(() => Links.filterByCategory?.('Design Tools'), 100);
+      Links.filterByCategory?.('Design Tools');
     });
 
     container.querySelectorAll('.stat-card[data-route]').forEach(btn => {
@@ -153,7 +153,7 @@ const Dashboard = (() => {
     container.querySelectorAll('.category-card[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
         App.navigate('links');
-        setTimeout(() => Links.filterByCategory?.(btn.dataset.cat), 100);
+        Links.filterByCategory?.(btn.dataset.cat);
       });
     });
 
@@ -161,7 +161,7 @@ const Dashboard = (() => {
       btn.addEventListener('click', () => {
         if (btn.dataset.route === 'links' && btn.dataset.id) {
           App.navigate('links');
-          setTimeout(() => Links.reveal?.(btn.dataset.id), 120);
+          Links.reveal?.(btn.dataset.id);
         } else {
           App.navigate(btn.dataset.route);
         }

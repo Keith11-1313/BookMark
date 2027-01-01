@@ -46,13 +46,13 @@ const SmartAdd = (() => {
     const container = document.getElementById('page-content');
     if (type === 'bookmark') {
       App.navigate('links');
-      setTimeout(() => Links.openModal?.(container, { url: normalizeUrl(text) }), 120);
+      Links.openModal?.(container, { url: normalizeUrl(text) });
     } else if (type === 'prompt') {
       App.navigate('prompts');
-      setTimeout(() => Prompts.openModal?.(container, { title: firstLine(text), body: text }), 120);
+      Prompts.openModal?.(container, { title: firstLine(text), body: text });
     } else if (type === 'note') {
       App.navigate('notes');
-      setTimeout(() => Notes.createNewNote?.(container, { title: firstLine(text), body: text }), 120);
+      Notes.createNewNote?.(container, { title: firstLine(text), body: text });
     }
   }
 
