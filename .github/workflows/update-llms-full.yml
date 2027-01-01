@@ -1,0 +1,41 @@
+name: Update llms-full.txt
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/*.json'
+      - 'scripts/generate-llms-full.js'
+      - '.github/workflows/update-llms-full.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-llms-full:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Regenerate llms-full.txt and update llms.txt
+        run: node scripts/generate-llms-full.js
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet llms-full.txt llms.txt; then
+            echo "llms-full.txt and llms.txt are already up to date."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add llms-full.txt llms.txt
+            git commit -m "chore: regenerate llms-full.txt and update llms.txt [skip ci]"
+            git push
+          fi
