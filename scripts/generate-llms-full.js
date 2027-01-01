@@ -18,7 +18,11 @@ const BASE_URL = 'https://keith11-1313.github.io/BookMark';
 
 function readJson(filename) {
   const filePath = path.join(DATA_DIR, filename);
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!Array.isArray(data)) {
+    throw new Error(`Expected data/${filename} to contain a JSON array`);
+  }
+  return data;
 }
 
 function decodeEntities(str) {

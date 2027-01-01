@@ -15,8 +15,10 @@ const Slides = (() => {
 
   // ── Custom category helpers (shared with links.js) ─────────
   function readCustomCats() {
-    try { return JSON.parse(localStorage.getItem('user_custom_cats')) || []; }
-    catch { return []; }
+    try {
+      const parsed = JSON.parse(localStorage.getItem('user_custom_cats'));
+      return Array.isArray(parsed) ? parsed.filter(c => typeof c === 'string') : [];
+    } catch { return []; }
   }
   function saveCustomCat(name) {
     const cats = readCustomCats();

@@ -40,10 +40,54 @@ const Store = (() => {
     return 'u_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
   }
 
+  // ── Schema validation / normalization ─────────────────────
+  function isPlainObject(v) {
+    return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function normalizeStringArray(v) {
+    return Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+  }
+
+  function normalizeItem(type, raw) {
+    if (!isPlainObject(raw)) return null;
+    if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
+    const base = { ...raw };
+    base.title = typeof raw.title === 'string' ? raw.title : '';
+    if (type === 'bookmarks') {
+      base.url = typeof raw.url === 'string' ? raw.url : '';
+      base.notes = typeof raw.notes === 'string' ? raw.notes : '';
+      base.tags = normalizeStringArray(raw.tags);
+    } else if (type === 'notes') {
+      base.body = typeof raw.body === 'string' ? raw.body : '';
+      base.linkedBookmarks = normalizeStringArray(raw.linkedBookmarks);
+    } else if (type === 'slides') {
+      base.description = typeof raw.description === 'string' ? raw.description : '';
+      base.images = normalizeStringArray(raw.images);
+      base.tags = normalizeStringArray(raw.tags);
+    } else if (type === 'prompts') {
+      base.body = typeof raw.body === 'string' ? raw.body : '';
+      base.tags = normalizeStringArray(raw.tags);
+    }
+    return base;
+  }
+
+  function normalizeCollection(type, raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const entry of raw) {
+      const normalized = normalizeItem(type, entry);
+      if (normalized) out.push(normalized);
+    }
+    return out;
+  }
+
   // ── localStorage helpers ───────────────────────────────────
   function readUserItems(type) {
-    try { return JSON.parse(localStorage.getItem(USER_KEYS[type])) || []; }
-    catch { return []; }
+    try {
+      const parsed = JSON.parse(localStorage.getItem(USER_KEYS[type]));
+      return normalizeCollection(type, parsed);
+    } catch { return []; }
   }
 
   function writeUserItems(type, items) {
@@ -66,7 +110,9 @@ const Store = (() => {
     try {
       const res = await fetch(PATHS[key]);
       if (!res.ok) throw new Error(res.status);
-      jsonCache[key] = await res.json();
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid JSON schema: expected array');
+      jsonCache[key] = normalizeCollection(key, data);
     } catch {
       // Do not cache empty array on failure so subsequent load() calls can retry
       delete jsonCache[key];
@@ -91,13 +137,15 @@ const Store = (() => {
   // addUser — creates a new item, stamps it with _isUser:true, returns the new item (or null on storage failure)
   function addUser(type, data) {
     const now = new Date().toISOString();
-    const item = {
-      ...data,
+    const raw = {
+      ...(isPlainObject(data) ? data : {}),
       id: uuid(),
       _isUser: true,
       createdAt: now,
       updatedAt: now
     };
+    const item = normalizeItem(type, raw);
+    if (!item) return null;
     const items = readUserItems(type);
     items.unshift(item); // newest first
     if (!writeUserItems(type, items)) return null;
@@ -110,7 +158,10 @@ const Store = (() => {
     const items = readUserItems(type);
     const idx = items.findIndex(i => i.id === id);
     if (idx < 0) return null;
-    items[idx] = { ...items[idx], ...changes, id, _isUser: true, updatedAt: new Date().toISOString() };
+    const safeChanges = isPlainObject(changes) ? changes : {};
+    const merged = normalizeItem(type, { ...items[idx], ...safeChanges, id, _isUser: true, updatedAt: new Date().toISOString() });
+    if (!merged) return null;
+    items[idx] = merged;
     if (!writeUserItems(type, items)) return null;
     mergeIntoCache(type);
     if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
@@ -312,8 +363,10 @@ const Store = (() => {
 
   // ── Likes (localStorage, per-type) ─────────────────────────
   function getLikes(type) {
-    try { return JSON.parse(localStorage.getItem('likes_' + type)) || []; }
-    catch { return []; }
+    try {
+      const parsed = JSON.parse(localStorage.getItem('likes_' + type));
+      return normalizeStringArray(parsed);
+    } catch { return []; }
   }
 
   function isLiked(type, id) { return getLikes(type).includes(id); }
