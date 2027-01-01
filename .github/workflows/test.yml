@@ -7,6 +7,7 @@ on:
       - 'js/*.js'
       - 'scripts/*.js'
       - 'tests/*.js'
+      - 'tests/smoke/*.py'
       - 'data/bookmarks.json'
       - 'data/notes.json'
       - 'data/prompts.json'
@@ -21,6 +22,7 @@ on:
       - 'js/*.js'
       - 'scripts/*.js'
       - 'tests/*.js'
+      - 'tests/smoke/*.py'
       - 'data/bookmarks.json'
       - 'data/notes.json'
       - 'data/prompts.json'
@@ -51,3 +53,22 @@ jobs:
 
       - name: Run zero-dependency test suite
         run: node --test
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (ephemeral)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run browser smoke tests
+        run: python tests/smoke/test_app_smoke.py
