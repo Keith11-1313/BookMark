@@ -23,7 +23,19 @@ const SemanticSearch = (() => {
 
   // Map key: `${type}:${id}` -> Float32Array (unit-normalized)
   const vectors = new Map();
+  // Text snapshot for locally embedded items (prevents re-embedding untouched curated items)
+  const vectorTexts = new Map();
   let precomputedLoaded = false;
+
+  const STORE_TYPE_MAP = {
+    bookmarks: 'link',
+    notes: 'note',
+    slides: 'slides',
+    prompts: 'prompt',
+    link: 'link',
+    note: 'note',
+    prompt: 'prompt'
+  };
 
   function emit() {
     const snap = getState();
@@ -61,6 +73,49 @@ const SemanticSearch = (() => {
     return `${type}:${id}`;
   }
 
+  function normalizeType(type) {
+    return STORE_TYPE_MAP[type] || type;
+  }
+
+  function getBookmarkNoteOverride(id) {
+    try { return localStorage.getItem('bm_note_' + id); }
+    catch { return null; }
+  }
+
+  function refreshReadyStatus() {
+    if (status === 'ready') {
+      setStatus('ready', `Local AI ready · ${vectors.size} items indexed`, null);
+    }
+  }
+
+  // Removes cached vector for a single item so the next search re-embeds if it still exists
+  function invalidateItem(type, id) {
+    if (!type || id == null || id === '') return false;
+    const key = itemKey(normalizeType(type), id);
+    vectorTexts.delete(key);
+    const removed = vectors.delete(key);
+    if (removed) refreshReadyStatus();
+    return removed;
+  }
+
+  // Removes vectors whose items no longer exist in Store
+  function pruneMissing() {
+    const validKeys = new Set();
+    for (const { type, item } of getAllItems()) {
+      if (item && item.id) validKeys.add(itemKey(type, item.id));
+    }
+    let removed = 0;
+    for (const key of [...vectors.keys()]) {
+      if (!validKeys.has(key)) {
+        vectors.delete(key);
+        vectorTexts.delete(key);
+        removed += 1;
+      }
+    }
+    if (removed > 0) refreshReadyStatus();
+    return removed;
+  }
+
   function stripHtml(html) {
     return String(html || '')
       .replace(/<[^>]+>/g, ' ')
@@ -71,11 +126,13 @@ const SemanticSearch = (() => {
   function itemToText(type, item) {
     if (!item) return '';
     if (type === 'link') {
+      const override = item.id ? getBookmarkNoteOverride(item.id) : null;
+      const notes = override !== null ? override : item.notes;
       return [
         item.title,
         item.category,
         (item.tags || []).join(', '),
-        item.notes,
+        notes,
         item.url
       ].filter(Boolean).join('. ');
     }
@@ -197,7 +254,9 @@ const SemanticSearch = (() => {
           const text = itemToText(type, item);
           if (!text) continue;
           const vec = await embedOne(text);
-          vectors.set(itemKey(type, item.id), vec);
+          const key = itemKey(type, item.id);
+          vectors.set(key, vec);
+          vectorTexts.set(key, text);
 
           // Update progress smoothly without flooding listeners
           if (i === 0 || i === missing.length - 1 || (i + 1) % 8 === 0) {
@@ -230,15 +289,34 @@ const SemanticSearch = (() => {
     }
   }
 
-  // Ensures any newly-created local items get indexed before searching
+  // Ensures newly-created or edited local items are embedded and deleted items are pruned
   async function syncMissingItems() {
+    const pruned = pruneMissing();
     const all = getAllItems();
-    const missing = all.filter(({ type, item }) => item && item.id && !vectors.has(itemKey(type, item.id)));
-    if (!missing.length) return;
-    for (const { type, item } of missing) {
+    const stale = all.filter(({ type, item }) => {
+      if (!item || !item.id) return false;
+      const key = itemKey(type, item.id);
+      if (!vectors.has(key)) return true;
+      // Only check text drift for locally embedded items so curated precomputed vectors stay intact
+      if (vectorTexts.has(key)) {
+        return vectorTexts.get(key) !== itemToText(type, item);
+      }
+      return false;
+    });
+    if (!stale.length) {
+      if (pruned > 0) refreshReadyStatus();
+      return;
+    }
+    for (const { type, item } of stale) {
+      const key = itemKey(type, item.id);
       const text = itemToText(type, item);
-      if (!text) continue;
-      vectors.set(itemKey(type, item.id), await embedOne(text));
+      if (!text) {
+        vectors.delete(key);
+        vectorTexts.delete(key);
+        continue;
+      }
+      vectors.set(key, await embedOne(text));
+      vectorTexts.set(key, text);
     }
     setStatus('ready', `Local AI ready · ${vectors.size} items indexed`, null);
   }
@@ -276,6 +354,8 @@ const SemanticSearch = (() => {
     onStatus,
     warmup,
     search,
+    invalidateItem,
+    pruneMissing,
     itemToText
   };
 })();

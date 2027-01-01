@@ -62,6 +62,7 @@ const Links = (() => {
   function saveNote(id, text) {
     if (text === '') localStorage.removeItem('bm_note_' + id);
     else localStorage.setItem('bm_note_' + id, text);
+    if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', id);
   }
 
   // ── Duplicate detection ───────────────────────────────────
@@ -523,6 +524,7 @@ const Links = (() => {
     noteWrap?.querySelector('[data-action="cancel-note"]')?.addEventListener('click', () => closeEdit(false));
     noteWrap?.querySelector('[data-action="clear-note"]')?.addEventListener('click', () => {
       localStorage.removeItem('bm_note_' + card.dataset.id);
+      if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', card.dataset.id);
       App.toast('Local note cleared', 'success');
       refreshList(container);
     });

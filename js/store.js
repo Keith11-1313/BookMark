@@ -106,6 +106,7 @@ const Store = (() => {
     items[idx] = { ...items[idx], ...changes, id, _isUser: true, updatedAt: new Date().toISOString() };
     writeUserItems(type, items);
     mergeIntoCache(type);
+    if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
     return items[idx];
   }
 
@@ -116,6 +117,7 @@ const Store = (() => {
     if (filtered.length === items.length) return false;
     writeUserItems(type, filtered);
     mergeIntoCache(type);
+    if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
     return true;
   }
 
@@ -280,13 +282,19 @@ const Store = (() => {
     if (doNotes) {
       Object.keys(localStorage)
         .filter(k => k.startsWith('bm_note_'))
-        .forEach(k => localStorage.removeItem(k));
+        .forEach(k => {
+          localStorage.removeItem(k);
+          if (typeof SemanticSearch !== 'undefined') {
+            SemanticSearch.invalidateItem?.('bookmarks', k.slice('bm_note_'.length));
+          }
+        });
     }
     if (doUser) {
       ['bookmarks','notes','slides','prompts'].forEach(t => {
         localStorage.removeItem('user_' + t);
         mergeIntoCache(t);
       });
+      if (typeof SemanticSearch !== 'undefined') SemanticSearch.pruneMissing?.();
     }
     if (doCats) {
       localStorage.removeItem('user_custom_cats');
