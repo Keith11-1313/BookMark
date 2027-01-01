@@ -17,7 +17,10 @@ const Prompts = (() => {
   }
   function saveCustomCat(name) {
     const cats = readCustomCats();
-    if (!cats.includes(name)) { cats.push(name); localStorage.setItem('user_custom_cats', JSON.stringify(cats)); }
+    if (!cats.includes(name)) {
+      cats.push(name);
+      try { localStorage.setItem('user_custom_cats', JSON.stringify(cats)); } catch {}
+    }
   }
   // Merged: CATEGORIES + JSON data categories + custom + 'Other' last, deduped
   function buildCatOptions(selected) {
@@ -197,8 +200,19 @@ const Prompts = (() => {
     const tags = (container.querySelector('#pr-tags')?.value || '').split(',').map(t => t.trim()).filter(Boolean);
     const editId = container.querySelector('#pr-edit-id')?.value || '';
     const data = { title, category, body, tags };
-    if (editId) { Store.updateUser('prompts', editId, data); App.toast('Prompt updated', 'success'); }
-    else { Store.addUser('prompts', data); App.toast('Prompt saved', 'success'); }
+    if (editId) {
+      if (!Store.updateUser('prompts', editId, data)) {
+        App.toast('Could not save prompt (storage full or unavailable)', 'error');
+        return;
+      }
+      App.toast('Prompt updated', 'success');
+    } else {
+      if (!Store.addUser('prompts', data)) {
+        App.toast('Could not save prompt (storage full or unavailable)', 'error');
+        return;
+      }
+      App.toast('Prompt saved', 'success');
+    }
     allPrompts = Store.get('prompts');
     closeModal(container);
     refreshList(container);

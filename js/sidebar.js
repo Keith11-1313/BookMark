@@ -110,12 +110,13 @@ const Sidebar = (() => {
     const sidebar = document.getElementById('sidebar');
     if (!btn) return;
 
-    const saved = localStorage.getItem('bookmark_sidebar_collapsed') === 'true';
+    let saved = false;
+    try { saved = localStorage.getItem('bookmark_sidebar_collapsed') === 'true'; } catch {}
     if (saved) sidebar.classList.add('collapsed');
 
     btn.addEventListener('click', () => {
       sidebar.classList.toggle('collapsed');
-      localStorage.setItem('bookmark_sidebar_collapsed', sidebar.classList.contains('collapsed'));
+      try { localStorage.setItem('bookmark_sidebar_collapsed', sidebar.classList.contains('collapsed')); } catch {}
     });
 
     const logo = document.querySelector('.sidebar-logo');
@@ -123,7 +124,7 @@ const Sidebar = (() => {
       logo.addEventListener('click', () => {
         if (sidebar.classList.contains('collapsed')) {
           sidebar.classList.remove('collapsed');
-          localStorage.setItem('bookmark_sidebar_collapsed', 'false');
+          try { localStorage.setItem('bookmark_sidebar_collapsed', 'false'); } catch {}
         }
       });
       logo.style.cursor = 'pointer';

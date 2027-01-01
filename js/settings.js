@@ -19,18 +19,28 @@
 const Settings = (() => {
 
   // ── Counts for display ─────────────────────────────────────
+  function readJsonArray(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
   function countKeys(scope) {
     switch (scope) {
       case 'likes':
         return ['bookmarks','notes','slides','prompts']
-          .reduce((n, t) => n + (JSON.parse(localStorage.getItem('likes_' + t)) || []).length, 0);
+          .reduce((n, t) => n + readJsonArray('likes_' + t).length, 0);
       case 'bm_notes':
-        return Object.keys(localStorage).filter(k => k.startsWith('bm_note_')).length;
+        try { return Object.keys(localStorage).filter(k => k.startsWith('bm_note_')).length; }
+        catch { return 0; }
       case 'user':
         return ['bookmarks','notes','slides','prompts']
-          .reduce((n, t) => n + (JSON.parse(localStorage.getItem('user_' + t)) || []).length, 0);
+          .reduce((n, t) => n + readJsonArray('user_' + t).length, 0);
       case 'cats':
-        return (JSON.parse(localStorage.getItem('user_custom_cats')) || []).length;
+        return readJsonArray('user_custom_cats').length;
       default:
         return 0;
     }
@@ -335,8 +345,10 @@ const Settings = (() => {
     // Restore confirm — wipe everything and reload
     container.querySelector('#settings-restore-ok')?.addEventListener('click', () => {
       Store.clearUserData('all');
-      localStorage.removeItem('bookmark_sidebar_collapsed');
-      localStorage.removeItem('bookmark_theme');
+      try {
+        localStorage.removeItem('bookmark_sidebar_collapsed');
+        localStorage.removeItem('bookmark_theme');
+      } catch {}
       // Small delay so the modal closes visually before reload
       closeModal(container, 'settings-restore-backdrop');
       setTimeout(() => location.reload(), 150);

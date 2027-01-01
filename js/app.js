@@ -216,8 +216,8 @@ const App = (() => {
 
   // ── Theme ──────────────────────────────────────────────────
   const THEME_KEY = 'bookmark_theme';
-  function getTheme() { return localStorage.getItem(THEME_KEY) || 'default'; }
-  function setTheme(name) { localStorage.setItem(THEME_KEY, name); applyTheme(name); }
+  function getTheme() { try { return localStorage.getItem(THEME_KEY) || 'default'; } catch { return 'default'; } }
+  function setTheme(name) { try { localStorage.setItem(THEME_KEY, name); } catch {} applyTheme(name); }
   function applyTheme(name) {
     if (name && name !== 'default') {
       document.documentElement.setAttribute('data-theme', name);

@@ -20,7 +20,10 @@ const Slides = (() => {
   }
   function saveCustomCat(name) {
     const cats = readCustomCats();
-    if (!cats.includes(name)) { cats.push(name); localStorage.setItem('user_custom_cats', JSON.stringify(cats)); }
+    if (!cats.includes(name)) {
+      cats.push(name);
+      try { localStorage.setItem('user_custom_cats', JSON.stringify(cats)); } catch {}
+    }
   }
   function buildCatOptions(selected) {
     const fromData = Store.get('slides').map(d => d.category).filter(Boolean);
@@ -476,8 +479,22 @@ const Slides = (() => {
     const editId = container.querySelector('#gl-edit-id')?.value || '';
     const data = { title, category, description, tags, images: pendingImages };
     let savedId = null;
-    if (editId) { Store.updateUser('slides', editId, data); savedId = editId; App.toast('Deck updated', 'success'); }
-    else { savedId = Store.addUser('slides', data).id; App.toast('Deck saved', 'success'); }
+    if (editId) {
+      if (!Store.updateUser('slides', editId, data)) {
+        App.toast('Could not save deck (storage full or unavailable)', 'error');
+        return;
+      }
+      savedId = editId;
+      App.toast('Deck updated', 'success');
+    } else {
+      const created = Store.addUser('slides', data);
+      if (!created) {
+        App.toast('Could not save deck (storage full or unavailable)', 'error');
+        return;
+      }
+      savedId = created.id;
+      App.toast('Deck saved', 'success');
+    }
     allDecks = Store.get('slides');
     closeModal(container);
     activeId = savedId;

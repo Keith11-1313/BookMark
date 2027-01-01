@@ -47,7 +47,12 @@ const Store = (() => {
   }
 
   function writeUserItems(type, items) {
-    localStorage.setItem(USER_KEYS[type], JSON.stringify(items));
+    try {
+      localStorage.setItem(USER_KEYS[type], JSON.stringify(items));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function mergeIntoCache(type) {
@@ -83,7 +88,7 @@ const Store = (() => {
 
   // ── User CRUD ──────────────────────────────────────────────
 
-  // addUser — creates a new item, stamps it with _isUser:true, returns the new item
+  // addUser — creates a new item, stamps it with _isUser:true, returns the new item (or null on storage failure)
   function addUser(type, data) {
     const now = new Date().toISOString();
     const item = {
@@ -95,29 +100,29 @@ const Store = (() => {
     };
     const items = readUserItems(type);
     items.unshift(item); // newest first
-    writeUserItems(type, items);
+    if (!writeUserItems(type, items)) return null;
     mergeIntoCache(type);
     return item;
   }
 
-  // updateUser — merges changes into an existing user item by id
+  // updateUser — merges changes into an existing user item by id (returns null if missing or storage fails)
   function updateUser(type, id, changes) {
     const items = readUserItems(type);
     const idx = items.findIndex(i => i.id === id);
     if (idx < 0) return null;
     items[idx] = { ...items[idx], ...changes, id, _isUser: true, updatedAt: new Date().toISOString() };
-    writeUserItems(type, items);
+    if (!writeUserItems(type, items)) return null;
     mergeIntoCache(type);
     if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
     return items[idx];
   }
 
-  // removeUser — removes a user item by id, returns true if found
+  // removeUser — removes a user item by id, returns true if removed
   function removeUser(type, id) {
     const items = readUserItems(type);
     const filtered = items.filter(i => i.id !== id);
     if (filtered.length === items.length) return false;
-    writeUserItems(type, filtered);
+    if (!writeUserItems(type, filtered)) return false;
     mergeIntoCache(type);
     if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.(type, id);
     return true;
@@ -279,27 +284,29 @@ const Store = (() => {
 
     if (doLikes) {
       ['bookmarks','notes','slides','prompts']
-        .forEach(t => localStorage.removeItem('likes_' + t));
+        .forEach(t => { try { localStorage.removeItem('likes_' + t); } catch {} });
     }
     if (doNotes) {
-      Object.keys(localStorage)
-        .filter(k => k.startsWith('bm_note_'))
-        .forEach(k => {
-          localStorage.removeItem(k);
-          if (typeof SemanticSearch !== 'undefined') {
-            SemanticSearch.invalidateItem?.('bookmarks', k.slice('bm_note_'.length));
-          }
-        });
+      try {
+        Object.keys(localStorage)
+          .filter(k => k.startsWith('bm_note_'))
+          .forEach(k => {
+            try { localStorage.removeItem(k); } catch {}
+            if (typeof SemanticSearch !== 'undefined') {
+              SemanticSearch.invalidateItem?.('bookmarks', k.slice('bm_note_'.length));
+            }
+          });
+      } catch {}
     }
     if (doUser) {
       ['bookmarks','notes','slides','prompts'].forEach(t => {
-        localStorage.removeItem('user_' + t);
+        try { localStorage.removeItem('user_' + t); } catch {}
         mergeIntoCache(t);
       });
       if (typeof SemanticSearch !== 'undefined') SemanticSearch.pruneMissing?.();
     }
     if (doCats) {
-      localStorage.removeItem('user_custom_cats');
+      try { localStorage.removeItem('user_custom_cats'); } catch {}
     }
   }
 
@@ -315,8 +322,12 @@ const Store = (() => {
     const likes = getLikes(type);
     const idx = likes.indexOf(id);
     if (idx >= 0) likes.splice(idx, 1); else likes.push(id);
-    localStorage.setItem('likes_' + type, JSON.stringify(likes));
-    return idx < 0;
+    try {
+      localStorage.setItem('likes_' + type, JSON.stringify(likes));
+      return idx < 0;
+    } catch {
+      return idx >= 0;
+    }
   }
 
   function getLiked(type) {

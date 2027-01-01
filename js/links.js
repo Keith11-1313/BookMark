@@ -22,7 +22,10 @@ const Links = (() => {
   }
   function saveCustomCat(name) {
     const cats = readCustomCats();
-    if (!cats.includes(name)) { cats.push(name); localStorage.setItem('user_custom_cats', JSON.stringify(cats)); }
+    if (!cats.includes(name)) {
+      cats.push(name);
+      try { localStorage.setItem('user_custom_cats', JSON.stringify(cats)); } catch {}
+    }
   }
   // Merged list: JSON data categories + DEFAULT_CATS + custom cats — deduped, 'Other' always last
   function buildCatOptions(selected) {
@@ -55,14 +58,23 @@ const Links = (() => {
   }
 
   // ── localStorage note helpers ─────────────────────────────
+  function getLocalNote(id) {
+    try { return localStorage.getItem('bm_note_' + id); }
+    catch { return null; }
+  }
   function getNote(b) {
-    const stored = localStorage.getItem('bm_note_' + b.id);
+    const stored = getLocalNote(b.id);
     return stored !== null ? stored : (b.notes || '');
   }
   function saveNote(id, text) {
-    if (text === '') localStorage.removeItem('bm_note_' + id);
-    else localStorage.setItem('bm_note_' + id, text);
-    if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', id);
+    try {
+      if (text === '') localStorage.removeItem('bm_note_' + id);
+      else localStorage.setItem('bm_note_' + id, text);
+      if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', id);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // ── Duplicate detection ───────────────────────────────────
@@ -321,10 +333,16 @@ const Links = (() => {
     const data = { url: safeU, title, category, tags, notes, favicon };
 
     if (editId) {
-      Store.updateUser('bookmarks', editId, data);
+      if (!Store.updateUser('bookmarks', editId, data)) {
+        App.toast('Could not save bookmark (storage full or unavailable)', 'error');
+        return;
+      }
       App.toast('Bookmark updated', 'success');
     } else {
-      Store.addUser('bookmarks', data);
+      if (!Store.addUser('bookmarks', data)) {
+        App.toast('Could not save bookmark (storage full or unavailable)', 'error');
+        return;
+      }
       App.toast('Bookmark saved', 'success');
     }
     allLinks = Store.get('bookmarks');
@@ -410,7 +428,7 @@ const Links = (() => {
     const tags = (b.tags || []).map(t => `<button type="button" class="bookmark-tag" data-tag="${escAttr(t)}">${escHtml(t)}</button>`).join('');
     const liked = Store.isLiked('bookmarks', b.id);
     const noteText = getNote(b);
-    const hasLocalNote = localStorage.getItem('bm_note_' + b.id) !== null;
+    const hasLocalNote = getLocalNote(b.id) !== null;
     const isUser = !!b._isUser;
     const ghMeta = b.githubMeta ? `<div class="github-meta"><span class="github-stat">${Icons.svg('star', 11)} ${Number(b.githubMeta.stars)||0}</span><span class="github-stat">${Icons.svg('fork', 11)} ${Number(b.githubMeta.forks)||0}</span>${b.githubMeta.language?`<span class="github-lang"><span class="lang-dot" style="background:#${langColor(b.githubMeta.language)}"></span>${escHtml(b.githubMeta.language)}</span>`:''}</div>` : '';
     return `
@@ -513,7 +531,10 @@ const Links = (() => {
     }
     function closeEdit(save) {
       if (!display || !textarea || !actions) return;
-      if (save) { saveNote(card.dataset.id, textarea.value.trim()); App.toast('Note saved locally', 'success'); }
+      if (save) {
+        if (saveNote(card.dataset.id, textarea.value.trim())) App.toast('Note saved locally', 'success');
+        else App.toast('Could not save note (storage full or unavailable)', 'error');
+      }
       display.style.display = '';
       textarea.style.display = 'none';
       actions.style.display = 'none';
@@ -523,7 +544,7 @@ const Links = (() => {
     noteWrap?.querySelector('[data-action="save-note"]')?.addEventListener('click', () => closeEdit(true));
     noteWrap?.querySelector('[data-action="cancel-note"]')?.addEventListener('click', () => closeEdit(false));
     noteWrap?.querySelector('[data-action="clear-note"]')?.addEventListener('click', () => {
-      localStorage.removeItem('bm_note_' + card.dataset.id);
+      try { localStorage.removeItem('bm_note_' + card.dataset.id); } catch {}
       if (typeof SemanticSearch !== 'undefined') SemanticSearch.invalidateItem?.('bookmarks', card.dataset.id);
       App.toast('Local note cleared', 'success');
       refreshList(container);

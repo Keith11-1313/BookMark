@@ -159,6 +159,10 @@ const Notes = (() => {
       color: data.color || COLORS[0],
       linkedBookmarks: data.linkedBookmarks || []
     });
+    if (!note) {
+      App.toast('Could not save note (storage full or unavailable)', 'error');
+      return;
+    }
     allNotes = Store.get('notes');
     renderNotesList(container);
     openViewer(note.id, container);
@@ -319,8 +323,12 @@ const Notes = (() => {
     _saveTimer = setTimeout(() => {
       const title = panel.querySelector('#note-title')?.value || '';
       const body = panel.querySelector('#note-body')?.innerHTML || '';
-      Store.updateUser('notes', id, { title, body });
-      if (statusEl) { statusEl.textContent = 'Saved'; statusEl.className = 'editor-save-status saved'; }
+      const saved = Store.updateUser('notes', id, { title, body });
+      if (statusEl) {
+        statusEl.textContent = saved ? 'Saved' : 'Save failed';
+        statusEl.className = saved ? 'editor-save-status saved' : 'editor-save-status error';
+      }
+      if (!saved) App.toast('Could not save note (storage full or unavailable)', 'error');
       // refresh list without reopening viewer
       renderNotesList(panel.closest('[id="page-content"]') || document.getElementById('page-content'));
     }, 600);
