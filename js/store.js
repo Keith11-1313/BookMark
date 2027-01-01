@@ -83,11 +83,31 @@ const Store = (() => {
   }
 
   // ── localStorage helpers ───────────────────────────────────
-  function readUserItems(type) {
+  // Distinguishes missing key (safe to write) from malformed/non-array/unreadable data (never overwrite).
+  function readUserState(type) {
+    let raw;
     try {
-      const parsed = JSON.parse(localStorage.getItem(USER_KEYS[type]));
-      return normalizeCollection(type, parsed);
-    } catch { return []; }
+      raw = localStorage.getItem(USER_KEYS[type]);
+    } catch {
+      return { ok: false, items: [], reason: 'read-error' };
+    }
+    if (raw === null) {
+      return { ok: true, items: [], reason: 'missing' };
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return { ok: false, items: [], reason: 'malformed-json' };
+    }
+    if (!Array.isArray(parsed)) {
+      return { ok: false, items: [], reason: 'non-array' };
+    }
+    return { ok: true, items: normalizeCollection(type, parsed), reason: 'ok' };
+  }
+
+  function readUserItems(type) {
+    return readUserState(type).items;
   }
 
   function writeUserItems(type, items) {
@@ -134,8 +154,10 @@ const Store = (() => {
 
   // ── User CRUD ──────────────────────────────────────────────
 
-  // addUser — creates a new item, stamps it with _isUser:true, returns the new item (or null on storage failure)
+  // addUser — creates a new item, stamps it with _isUser:true, returns the new item (or null on storage error/corruption)
   function addUser(type, data) {
+    const state = readUserState(type);
+    if (!state.ok) return null;
     const now = new Date().toISOString();
     const raw = {
       ...(isPlainObject(data) ? data : {}),
@@ -146,16 +168,18 @@ const Store = (() => {
     };
     const item = normalizeItem(type, raw);
     if (!item) return null;
-    const items = readUserItems(type);
+    const items = state.items;
     items.unshift(item); // newest first
     if (!writeUserItems(type, items)) return null;
     mergeIntoCache(type);
     return item;
   }
 
-  // updateUser — merges changes into an existing user item by id (returns null if missing or storage fails)
+  // updateUser — merges changes into an existing user item by id (returns null if missing or storage fails/corrupted)
   function updateUser(type, id, changes) {
-    const items = readUserItems(type);
+    const state = readUserState(type);
+    if (!state.ok) return null;
+    const items = state.items;
     const idx = items.findIndex(i => i.id === id);
     if (idx < 0) return null;
     const safeChanges = isPlainObject(changes) ? changes : {};
@@ -170,7 +194,9 @@ const Store = (() => {
 
   // removeUser — removes a user item by id, returns true if removed
   function removeUser(type, id) {
-    const items = readUserItems(type);
+    const state = readUserState(type);
+    if (!state.ok) return false;
+    const items = state.items;
     const filtered = items.filter(i => i.id !== id);
     if (filtered.length === items.length) return false;
     if (!writeUserItems(type, filtered)) return false;
